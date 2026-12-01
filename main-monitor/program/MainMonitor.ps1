@@ -73,7 +73,7 @@ function Get-Windows {
             try {
                 if ($el.Current.NativeWindowHandle -eq 0) { continue }
                 $id = $el.Current.ProcessId
-                $list += [pscustomobject]@{ Id = $el.Current.NativeWindowHandle; Name = (Get-ProcName $id); El = $el }
+                $list += [pscustomobject]@{ Id = $el.Current.NativeWindowHandle; Pid = $id; Name = (Get-ProcName $id); El = $el }
             } catch { }
         }
     } catch { }
