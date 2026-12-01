@@ -348,18 +348,23 @@ while (-not $stopSignal.WaitOne(400)) {
     foreach ($w in $windows) { if ($Remembering -contains $w.Name) { $watchIds[$w.Id] = $true } }
     foreach ($w in $windows) {
         if ($seen.ContainsKey($w.Id)) { continue }
-        if (-not $want.ContainsKey($w.Name)) { $seen[$w.Id] = $true; continue }
+        if (-not $want.ContainsKey($w.Name)) { $seen[$w.Id] = $w.Pid; continue }
         # 브라우저는 이미 다른 창이 떠 있으면 (탭을 끌어낸 창 등) 건드리지 않음
         if ($Browsers -contains $w.Name -and
             @($windows | Where-Object { $_.Name -eq $w.Name -and $_.Id -ne $w.Id -and $seen.ContainsKey($_.Id) }).Count -gt 0) {
-            $seen[$w.Id] = $true; continue
+            $seen[$w.Id] = $w.Pid; continue
         }
         if (-not $waiting.ContainsKey($w.Id)) { $waiting[$w.Id] = $true; continue }
         $screen = Get-TargetScreen $want[$w.Name]
         if ($screen) { try { Move-ToScreen $w.El $screen } catch { } }
-        $waiting.Remove($w.Id); $seen[$w.Id] = $true
+        $waiting.Remove($w.Id); $seen[$w.Id] = $w.Pid
     }
-    foreach ($k in @($seen.Keys))    { if (-not $alive.ContainsKey($k)) { $seen.Remove($k) } }
+    # 확인한 창은 그 프로그램이 꺼졌을 때만 잊음 (4초마다 정리)
+    if (($tick % 10) -eq 0) {
+        $running = @{}
+        foreach ($p in Get-Process) { $running[$p.Id] = $true }
+        foreach ($k in @($seen.Keys)) { if (-not $alive.ContainsKey($k) -and -not $running.ContainsKey($seen[$k])) { $seen.Remove($k) } }
+    }
     foreach ($k in @($waiting.Keys)) { if (-not $alive.ContainsKey($k)) { $waiting.Remove($k) } }
     if ($nameOf.Count -gt 300) { $nameOf.Clear() }
 }
