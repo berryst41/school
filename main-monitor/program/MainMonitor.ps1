@@ -325,11 +325,14 @@ $Remembering = @('excel', 'winword', 'powerpnt', 'hwp', 'hcell', 'hshow', 'hpdf'
 $watchIds = @{}
 $fastUntil = [DateTime]::MinValue
 
-$seen = @{}      # 이미 확인한 창
+$seen = @{}      # 이미 확인한 창 -> 그 창의 프로그램 번호(PID)
 $waiting = @{}   # 막 나타난 창 (프로그램이 스스로 자리 잡을 시간을 조금 줌)
+# 한글·엑셀이 자동 저장 등으로 바쁠 때는 창 목록에서 잠깐 빠질 수 있어요.
+# 이때 "닫힌 창"으로 잊어버리면, 다시 보일 때 새 창으로 착각해 전체 화면을 풀고 옮겨 버려요.
+# 그래서 한 번 확인한 창은 그 프로그램이 완전히 꺼졌을 때만 잊어요.
 
 # 켜기 전부터 열려 있던 창은 건드리지 않음
-foreach ($w in Get-Windows) { $seen[$w.Id] = $true }
+foreach ($w in Get-Windows) { $seen[$w.Id] = $w.Pid }
 
 Repair-All
 $tick = 0
