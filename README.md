@@ -75,6 +75,11 @@
 <td>정해 둔 시간마다 "이동하세요!"를 목소리로 알려 주고 학생 수만큼 저절로 다시 세요</td>
 <td align="center"><a href="https://berryst41.github.io/school/move-timer/"><b>⏱️&nbsp;열&#8288;기</b></a></td>
 </tr>
+<tr>
+<td>👮 <a href="https://github.com/berryst41/school/tree/main/police-villain"><b>경찰과 악당 역할 뽑기</b></a></td>
+<td>경찰·시민·악당·의사 역할을 아이들에게 한 명씩 몰래 보여 주고, 다 나누면 놀이 타이머가 나와요</td>
+<td align="center"><a href="https://berryst41.github.io/school/police-villain/"><b>👮&nbsp;열&#8288;기</b></a></td>
+</tr>
 </table>
 
 > [!TIP]
@@ -100,6 +105,9 @@ school/
 │   └── README.md        설명
 ├── move-timer/
 │   ├── index.html    ⏱️ 이동 타이머
+│   └── README.md        설명
+├── police-villain/
+│   ├── index.html    👮 경찰과 악당 역할 뽑기
 │   └── README.md        설명
 ├── share/
 │   ├── index.html    📮 자료 공유 사이트

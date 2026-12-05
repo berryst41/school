@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>경찰과 악당 역할 뽑기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
+<style>
+/* VOICE: 운동장 놀이 시작 전, 선생님 손에 든 비밀 카드 뭉치 — 신나고 단순하게
+   IDEA: 한 장씩 뒤집는 비밀 역할 카드
+   PICTURE: 화면 가운데 큰 카드(뒷면 → 앞면에 역할 그림)
+   COLOUR and TYPE: 운동장 주황 바탕 + 역할별 색(경찰 파랑, 시민 노랑, 악당 보라, 의사 빨강) / Jua + Gowun Dodum
+   LAYOUT: 한 열, 카드가 주인공, 아래에 큰 단추 */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ff8a3d,#3a1d0c);--ink:light-dark(#2b1a10,#fff3e8);
+  --card:light-dark(#fff,#24140a);--soft:light-dark(#fff3e6,#4a2a14);--line:light-dark(#2b1a10,#fff3e8);
+  --police:#2563eb;--citizen:#f5b300;--villain:#6b21a8;--doctor:#e11d48}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.55 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big,button,.num{font-family:"Jua","Gowun Dodum",sans-serif;font-weight:400}
+.wrap{max-width:560px;margin:0 auto;padding:clamp(20px,4vw,40px) 16px 40px}
+h1{font-size:clamp(30px,7vw,44px);line-height:1.1;margin:0 0 4px;text-wrap:balance}
+.sub{margin:0 0 20px;opacity:.85}
+.panel{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 6px 0 var(--line)}
+.row{display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 0;border-bottom:2px dashed color-mix(in srgb,var(--line) 25%,transparent)}
+.row:last-of-type{border-bottom:0}
+.row .ic{width:56px;height:56px}
+.row b{font-family:"Jua",sans-serif;font-weight:400;font-size:22px;display:block;line-height:1.1}
+.row small{opacity:.75;font-size:14px}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:44px;height:44px;border-radius:50%;font-size:24px;padding:0}
+.num{font-size:28px;width:44px;text-align:center}
+.total{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding:12px 16px;background:var(--soft);border-radius:14px;font-size:18px}
+.total strong{font-family:"Jua",sans-serif;font-weight:400;font-size:30px}
+button{cursor:pointer;border:3px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font-size:20px;padding:12px 18px;min-height:48px;box-shadow:0 4px 0 var(--line);transition:transform .08s}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+button:focus-visible{outline:4px solid #fff;outline-offset:2px}
+button:disabled{opacity:.4;cursor:not-allowed}
+.go{display:block;width:100%;margin-top:18px;font-size:26px;padding:16px;background:#ffd54a;color:#2b1a10}
+.ghost{background:transparent;box-shadow:none;border-width:2px;font-size:17px;min-height:44px;padding:8px 14px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.who{font-family:"Jua",sans-serif;font-size:clamp(26px,6vw,36px);line-height:1.1}
+.prog{height:12px;border-radius:99px;background:color-mix(in srgb,var(--line) 20%,transparent);overflow:hidden;margin-bottom:18px}
+.prog i{display:block;height:100%;background:var(--ink);transition:width .3s}
+/* 카드: 뒤집기 */
+.stage{perspective:1200px}
+.card{position:relative;width:100%;aspect-ratio:3/4;max-height:62vh;margin:0 auto;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
+.card.open{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border:4px solid var(--line);border-radius:28px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;box-shadow:0 8px 0 var(--line);overflow:hidden}
+.back{background:repeating-linear-gradient(45deg,#2b1a10 0 18px,#3d2616 18px 36px);color:#fff3e8;cursor:pointer}
+.back .q{width:min(46%,180px);aspect-ratio:1;border-radius:50%;background:#ffd54a;color:#2b1a10;display:grid;place-items:center;font-family:"Jua",sans-serif;font-size:clamp(70px,18vw,110px);border:4px solid #fff3e8}
+.back p{font-family:"Jua",sans-serif;font-size:clamp(22px,5vw,30px);margin:18px 0 0}
+.front{transform:rotateY(180deg);color:#fff}
+.front svg{width:min(52%,220px);height:auto}
+.front .big{font-size:clamp(56px,15vw,96px);line-height:1;margin:10px 0 6px;text-shadow:0 4px 0 rgba(0,0,0,.25)}
+.front p{margin:0;font-size:clamp(17px,4vw,21px);max-width:24ch}
+.front.citizen{color:#2b1a10}
+.after{margin-top:22px;display:grid;gap:10px}
+.next{font-size:24px;padding:14px;background:#ffd54a;color:#2b1a10}
+.hint{text-align:center;font-size:15px;opacity:.85;margin:10px 0 0}
+/* 결과 */
+.list{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.list li{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;color:#fff;font-family:"Jua",sans-serif;font-size:19px}
+.list li span{background:rgba(255,255,255,.3);border-radius:8px;padding:0 7px;font-size:16px}
+.counts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.counts span{padding:4px 12px;border-radius:99px;color:#fff;font-family:"Jua",sans-serif}
+.police{background:var(--police)}.citizen{background:var(--citizen);color:#2b1a10!important}.villain{background:var(--villain)}.doctor{background:var(--doctor)}
+.hide{display:none!important}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;z-index:9}
+.modal .panel{max-width:420px;width:100%}
+.modal h2{margin:0 0 8px;font-size:26px}
+.modal .btns{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+/* ⏱️ 타이머 */
+.timer{text-align:center}
+.ring{position:relative;width:min(100%,320px);aspect-ratio:1;margin:0 auto}
+.ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:16}
+.ring .track{stroke:color-mix(in srgb,var(--line) 15%,transparent)}
+.ring .bar{stroke:var(--police);stroke-linecap:round;stroke-dasharray:553;stroke-dashoffset:0;transition:stroke-dashoffset .25s linear,stroke .3s}
+.ring.warn .bar{stroke:var(--doctor)}
+.clock{position:absolute;inset:0;display:grid;place-items:center;font-family:"Jua",sans-serif;font-size:clamp(56px,17vw,88px);font-variant-numeric:tabular-nums;line-height:1}
+.ring.warn .clock{color:var(--doctor)}
+.tset{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-top:14px}
+.tunit{display:flex;align-items:center;gap:6px}
+.tunit button{width:44px;height:44px;border-radius:50%;padding:0;font-size:24px}
+.tunit span{font-size:18px;min-width:64px}
+.tunit b{font-family:"Jua",sans-serif;font-weight:400;font-size:30px}
+.presets{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.presets button{font-size:17px;padding:6px 14px;min-height:44px;box-shadow:0 3px 0 var(--line)}
+.tbtns{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px;margin-top:16px}
+.timer.running .tset,.timer.running .presets{display:none}
+.timer.end{animation:flash .5s steps(2) 6}
+@keyframes flash{50%{background:#ffd54a;color:#2b1a10}}
+@media (prefers-reduced-motion:reduce){.card{transition:none}.timer.end{animation:none;background:#ffd54a;color:#2b1a10}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ① 인원 정하기 화면 -->
+  <section id="setup">
+    <h1>경찰과 악당 역할 뽑기</h1>
+    <p class="sub">역할마다 몇 명인지 정하고 <b>뽑기 시작</b>을 누르세요.</p>
+    <div class="panel">
+      <div id="rows"></div>
+      <div class="total"><span>모두</span><span><strong id="sum">0</strong> 명</span></div>
+    </div>
+    <button class="go" id="start">🎲 뽑기 시작</button>
+  </section>
+
+  <!-- ② 한 명씩 보여 주는 화면 -->
+  <section id="deal" class="hide">
+    <div class="bar">
+      <div class="who" id="who">1번 친구</div>
+      <button class="ghost" id="stop">그만하기</button>
+    </div>
+    <div class="prog"><i id="progBar" style="width:0"></i></div>
+    <div class="stage">
+      <div class="card" id="card">
+        <div class="face back" id="back" role="button" tabindex="0" aria-label="카드 뒤집기">
+          <div class="q">?</div>
+          <p>눌러서 내 역할 보기</p>
+        </div>
+        <div class="face front" id="front"></div>
+      </div>
+    </div>
+    <div class="after">
+      <button class="next hide" id="next">가리고 다음 친구에게 ▶</button>
+      <p class="hint" id="hint">다른 친구들은 보지 않게 화면을 가려 주세요.</p>
+    </div>
+  </section>
+
+  <!-- ③ 끝난 화면 -->
+  <section id="done" class="hide">
+    <h1>모두 뽑았어요! 놀이 시작!</h1>
+    <p class="sub">시간을 정하고 <b>시작</b>을 누르세요.</p>
+
+    <!-- ⏱️ 타이머 -->
+    <div class="panel timer" id="timer">
+      <div class="ring">
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <circle cx="100" cy="100" r="88" class="track"/>
+          <circle cx="100" cy="100" r="88" class="bar" id="ringBar"/>
+        </svg>
+        <div class="clock" id="clock" aria-live="polite">05:00</div>
+      </div>
+      <!-- 시간 정하기 (타이머가 멈춰 있을 때만) -->
+      <div class="tset" id="tset">
+        <div class="tunit">
+          <button data-t="-60" aria-label="1분 빼기">−</button>
+          <span><b id="tMin">5</b>분</span>
+          <button data-t="60" aria-label="1분 더하기">+</button>
+        </div>
+        <div class="tunit">
+          <button data-t="-10" aria-label="10초 빼기">−</button>
+          <span><b id="tSec">0</b>초</span>
+          <button data-t="10" aria-label="10초 더하기">+</button>
+        </div>
+      </div>
+      <div class="presets" id="presets">
+        <button data-p="180">3분</button><button data-p="300">5분</button><button data-p="600">10분</button><button data-p="900">15분</button>
+      </div>
+      <div class="tbtns">
+        <button class="next" id="tGo">▶ 시작</button>
+        <button class="ghost" id="tReset">처음으로</button>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:18px">
+      <div class="counts" id="counts"></div>
+      <button class="ghost" id="peek" style="margin-top:14px">👀 선생님만 보기 (누가 무슨 역할?)</button>
+      <ul class="list hide" id="list"></ul>
+    </div>
+    <div class="after">
+      <button class="go" id="again">🔄 같은 인원으로 다시 뽑기</button>
+      <button class="ghost" id="toSetup">인원 바꾸기</button>
+    </div>
+  </section>
+</div>
+
+<!-- 확인 창 (브라우저 confirm 대신) -->
+<div class="modal hide" id="modal">
+  <div class="panel">
+    <h2 id="mTitle">그만할까요?</h2>
+    <p id="mText" style="margin:0">지금까지 뽑은 역할이 사라져요.</p>
+    <div class="btns">
+      <button class="ghost" id="mNo">아니요</button>
+      <button id="mYes" style="background:#ffd54a;color:#2b1a10">네</button>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+  // ===== 역할 정보: 이름·색·설명·그림 =====
+  const ROLES = [
+    { id:'police',  name:'경찰', desc:'악당을 쫓아가 잡아요!', def:3,
+      svg:'<svg viewBox="0 0 100 100"><path d="M50 6l12 25 27 3-20 19 6 27-25-14-25 14 6-27-20-19 27-3z" fill="#ffd54a" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><circle cx="50" cy="50" r="12" fill="#2563eb" stroke="#fff" stroke-width="3"/></svg>' },
+    { id:'citizen', name:'시민', desc:'악당을 피해 도망쳐요!', def:10,
+      svg:'<svg viewBox="0 0 100 100"><circle cx="50" cy="32" r="18" fill="#fff" stroke="#2b1a10" stroke-width="4"/><path d="M18 92c0-20 14-34 32-34s32 14 32 34z" fill="#fff" stroke="#2b1a10" stroke-width="4"/><circle cx="43" cy="31" r="3" fill="#2b1a10"/><circle cx="57" cy="31" r="3" fill="#2b1a10"/><path d="M43 39q7 6 14 0" fill="none" stroke="#2b1a10" stroke-width="3" stroke-linecap="round"/></svg>' },
+    { id:'villain', name:'악당', desc:'경찰에게 잡히지 않게 조심! 시민을 잡아요.', def:3,
+      svg:'<svg viewBox="0 0 100 100"><path d="M8 40q42-22 84 0q-2 26-20 26q-14 0-22-12q-8 12-22 12q-18 0-20-26z" fill="#1a0b26" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><ellipse cx="30" cy="46" rx="9" ry="6" fill="#fff"/><ellipse cx="70" cy="46" rx="9" ry="6" fill="#fff"/><circle cx="32" cy="47" r="3" fill="#1a0b26"/><circle cx="68" cy="47" r="3" fill="#1a0b26"/></svg>' },
+    { id:'doctor',  name:'의사', desc:'잡힌 친구를 치료해서 풀어 줘요!', def:1,
+      svg:'<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#fff" stroke="#fff" stroke-width="4"/><path d="M40 22h20v18h18v20H60v18H40V60H22V40h18z" fill="#e11d48"/></svg>' }
+  ];
+  const $ = id => document.getElementById(id);
+  const KEY = 'pv-role-counts';
+
+  // ===== 인원 수: 지난번 값을 기억(브라우저에만 저장) =====
+  let counts = {};
+  ROLES.forEach(r => counts[r.id] = r.def);
+  try { Object.assign(counts, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch(e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(counts)); } catch(e) {} };
+
+  let deck = [];   // 섞인 역할 목록 (deck[0] = 1번 친구 역할)
+  let idx = 0;     // 지금 몇 번째 친구인지 (0부터)
+  let opened = false;
+
+  // ===== ① 인원 정하기 화면 그리기 =====
+  function drawSetup(){
+    $('rows').innerHTML = ROLES.map(r => `
+      <div class="row">
+        <div class="ic ${r.id}" style="border-radius:16px;padding:7px">${r.svg}</div>
+        <div><b>${r.name}</b><small>${r.desc}</small></div>
+        <div class="step">
+          <button data-r="${r.id}" data-d="-1" aria-label="${r.name} 한 명 빼기">−</button>
+          <span class="num">${counts[r.id]}</span>
+          <button data-r="${r.id}" data-d="1" aria-label="${r.name} 한 명 더하기">+</button>
+        </div>
+      </div>`).join('');
+    const sum = ROLES.reduce((s,r) => s + counts[r.id], 0);
+    $('sum').textContent = sum;
+    $('start').disabled = sum < 1;
+  }
+  $('rows').addEventListener('click', e => {
+    const b = e.target.closest('button[data-r]'); if (!b) return;
+    const id = b.dataset.r;
+    counts[id] = Math.max(0, Math.min(40, counts[id] + Number(b.dataset.d))); // 0~40명
+    save(); drawSetup();
+  });
+
+  // ===== 역할 섞기 (피셔-예이츠: 공평하게 무작위) =====
+  function shuffle(a){
+    for (let i = a.length - 1; i > 0; i--) {
+      const buf = new Uint32Array(1); crypto.getRandomValues(buf);
+      const j = buf[0] % (i + 1);
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+  function startDeal(){
+    deck = [];
+    ROLES.forEach(r => { for (let i = 0; i < counts[r.id]; i++) deck.push(r.id); });
+    shuffle(deck);
+    idx = 0;
+    show('deal'); drawCard();
+  }
+
+  // ===== ② 카드 한 장 보여 주기 =====
+  function drawCard(){
+    opened = false;
+    $('card').classList.remove('open');
+    $('next').classList.add('hide');
+    $('hint').textContent = '다른 친구들은 보지 않게 화면을 가려 주세요.';
+    $('who').textContent = `${idx + 1}번 친구`;
+    $('progBar').style.width = (idx / deck.length * 100) + '%';
+    // 앞면 내용은 뒤집힌 뒤에 채움 (뒤집기 전에 비쳐 보이지 않게)
+    $('front').className = 'face front';
+    $('front').innerHTML = '';
+  }
+  function openCard(){
+    if (opened) return;
+    opened = true;
+    const r = ROLES.find(x => x.id === deck[idx]);
+    $('front').className = 'face front ' + r.id;
+    $('front').innerHTML = `${r.svg}<div class="big">${r.name}</div><p>${r.desc}</p>`;
+    $('card').classList.add('open');
+    $('next').classList.remove('hide');
+    $('next').textContent = idx + 1 < deck.length ? '가리고 다음 친구에게 ▶' : '다 했어요! 결과 보기 ▶';
+    $('hint').textContent = '역할을 기억했으면 아래 단추를 눌러요. 친구에게 말하면 안 돼요! 🤫';
+  }
+  function nextCard(){
+    // 먼저 카드를 덮고, 덮인 뒤에 다음 친구로 넘어감
+    $('card').classList.remove('open');
+    $('next').classList.add('hide');
+    setTimeout(() => {
+      idx++;
+      if (idx < deck.length) drawCard(); else drawDone();
+    }, 350);
+  }
+  $('back').addEventListener('click', openCard);
+  $('back').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCard(); } });
+  $('next').addEventListener('click', nextCard);
+
+  // ===== ③ 끝난 화면 =====
+  function drawDone(){
+    show('done');
+    $('counts').innerHTML = ROLES.filter(r => counts[r.id] > 0)
+      .map(r => `<span class="${r.id}">${r.name} ${counts[r.id]}명</span>`).join('');
+    $('list').innerHTML = deck.map((id, i) => {
+      const r = ROLES.find(x => x.id === id);
+      return `<li class="${id}"><span>${i + 1}번</span>${r.name}</li>`;
+    }).join('');
+    $('list').classList.add('hide');
+    $('peek').textContent = '👀 선생님만 보기 (누가 무슨 역할?)';
+  }
+  $('peek').addEventListener('click', () => {
+    const hidden = $('list').classList.toggle('hide');
+    $('peek').textContent = hidden ? '👀 선생님만 보기 (누가 무슨 역할?)' : '🙈 목록 숨기기';
+  });
+  // ===== ⏱️ 타이머 =====
+  const TKEY = 'pv-timer-sec';
+  let tTotal = 300;                       // 정한 시간(초), 처음 값 5분
+  try { const v = Number(localStorage.getItem(TKEY)); if (v > 0) tTotal = v; } catch(e) {}
+  let tLeft = tTotal;                     // 남은 시간(초)
+  let tEnd = 0, tTick = null, audio = null;
+  const pad = n => String(n).padStart(2, '0');
+
+  function drawTimer(){
+    const s = Math.ceil(tLeft);
+    $('clock').textContent = tLeft <= 0 ? '끝!' : `${pad(Math.floor(s / 60))}:${pad(s % 60)}`;
+    $('tMin').textContent = Math.floor(tTotal / 60);
+    $('tSec').textContent = tTotal % 60;
+    // 원 테두리: 남은 시간만큼 남김 (553 = 원 둘레)
+    $('ringBar').style.strokeDashoffset = 553 * (1 - Math.max(0, tLeft) / tTotal);
+    // 30초 남으면 빨간색
+    document.querySelector('.ring').classList.toggle('warn', tLeft > 0 && tLeft <= 30);
+  }
+  function setTotal(sec){
+    if (tTick) return;                    // 도는 중엔 못 바꿈
+    tTotal = Math.max(10, Math.min(3600, sec)); // 10초 ~ 60분
+    tLeft = tTotal;
+    try { localStorage.setItem(TKEY, tTotal); } catch(e) {}
+    $('timer').classList.remove('end');
+    drawTimer();
+  }
+  function startTimer(){
+    if (tLeft <= 0) tLeft = tTotal;       // 끝난 뒤 누르면 처음부터
+    // 소리는 단추를 누를 때 준비해 둬야 나중에 울릴 수 있음
+    try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch(e) {}
+    tEnd = Date.now() + tLeft * 1000;
+    $('timer').classList.add('running'); $('timer').classList.remove('end');
+    $('tGo').textContent = '⏸ 잠깐 멈춤';
+    tTick = setInterval(() => {
+      tLeft = (tEnd - Date.now()) / 1000;
+      if (tLeft <= 0) { tLeft = 0; stopTimer(); finish(); }
+      drawTimer();
+    }, 200);
+  }
+  function stopTimer(){
+    clearInterval(tTick); tTick = null;
+    $('timer').classList.remove('running');
+    $('tGo').textContent = tLeft > 0 && tLeft < tTotal ? '▶ 이어서' : '▶ 시작';
+  }
+  function resetTimer(){ stopTimer(); tLeft = tTotal; $('timer').classList.remove('end'); $('tGo').textContent = '▶ 시작'; drawTimer(); }
+  function finish(){
+    $('timer').classList.add('end');
+    $('tGo').textContent = '▶ 다시 시작';
+    // 삐- 삐- 삐- 소리 세 번
+    if (!audio) return;
+    try {
+      [0, .6, 1.2].forEach(t => {
+        const o = audio.createOscillator(), g = audio.createGain();
+        o.frequency.value = 880; o.connect(g); g.connect(audio.destination);
+        const at = audio.currentTime + t;
+        g.gain.setValueAtTime(.4, at); g.gain.exponentialRampToValueAtTime(.001, at + .45);
+        o.start(at); o.stop(at + .5);
+      });
+    } catch(e) {}
+  }
+  $('tset').addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if (b) setTotal(tTotal + Number(b.dataset.t)); });
+  $('presets').addEventListener('click', e => { const b = e.target.closest('button[data-p]'); if (b) setTotal(Number(b.dataset.p)); });
+  $('tGo').addEventListener('click', () => tTick ? stopTimer() : startTimer());
+  $('tReset').addEventListener('click', resetTimer);
+  drawTimer();
+
+  // 끝난 화면을 떠나면 타이머도 멈추고 처음으로
+  $('again').addEventListener('click', () => { resetTimer(); startDeal(); });
+  $('toSetup').addEventListener('click', () => { resetTimer(); show('setup'); drawSetup(); });
+
+  // ===== 그만하기 확인 창 =====
+  $('stop').addEventListener('click', () => $('modal').classList.remove('hide'));
+  $('mNo').addEventListener('click', () => $('modal').classList.add('hide'));
+  $('mYes').addEventListener('click', () => { $('modal').classList.add('hide'); show('setup'); drawSetup(); });
+
+  // 화면 바꾸기
+  function show(name){
+    ['setup','deal','done'].forEach(s => $(s).classList.toggle('hide', s !== name));
+    window.scrollTo(0, 0);
+  }
+
+  $('start').addEventListener('click', startDeal);
+  drawSetup();
+}
+</script>
+</body>
+</html>
