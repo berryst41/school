@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>품의작성 도우미</title>
+<link rel="stylesheet" href="panel.css">
+</head>
+<body>
+<header>
+  <h1>품의작성 <span>도우미</span></h1>
+</header>
+
+<section class="box">
+  <h2>① 장바구니 읽기</h2>
+  <p class="hint">쇼핑몰에 로그인된 상태에서 장바구니 화면을 열고 누르세요. 체크된 상품만 읽어요. (모든 쇼핑몰)</p>
+  <div class="btns"><button id="readCart" class="primary">이 페이지에서 장바구니 읽기</button></div>
+  <div class="state" id="readState" role="status"></div>
+</section>
+
+<section class="box">
+  <h2>② 품목내역</h2>
+  <p class="hint red">배송비는 업체(상품)마다 따로 그 품목 아래 줄에 넣어요. 예상단가가 수량으로 나누어떨어지지 않으면 공란으로 두고 예상금액만 넣어요.</p>
+  <div class="items">
+    <table>
+      <thead><tr><th>내용</th><th>규격</th><th>수량</th><th>단위</th><th>예상단가</th><th>예상금액</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+      <tfoot><tr><td colspan="5">합계</td><td id="sum" class="n">0</td><td></td></tr></tfoot>
+    </table>
+  </div>
+  <p class="warn">⚠ 쇼핑몰 화면에 따라 잘못 읽을 수 있고 할인율 적용이 포함 안 될 수 있으니 장바구니 화면과 꼭 비교해 주세요. 잘못된 칸은 직접 고칠 수 있어요.</p>
+  <div class="btns"><button id="addRow">+ 품목 추가</button><button id="clearAll">모두 지우기</button></div>
+</section>
+
+<section class="box">
+  <h2>③ 에듀파인에 넣기</h2>
+  <p class="hint blue">에듀파인(전국 시도) 품목내역이 비어 있으면 에듀파인의 <b>[행추가 +]를 한 번</b> 누르고, 첫 줄 <b>'내용' 칸을 클릭</b>한 뒤 아래 버튼을 누르세요. 나머지 줄은 도우미가 행추가를 눌러 채워요. 저장·상신은 직접 누르세요.</p>
+  <div class="btns"><button id="fillGrid" class="primary">품목내역 넣기</button></div>
+  <div class="state" id="fillState" role="status"></div>
+</section>
+
+<script src="panel.js"></script>
+</body>
+</html>

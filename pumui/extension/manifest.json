@@ -1,0 +1,65 @@
+{
+  "manifest_version": 3,
+  "name": "품의작성 도우미",
+  "version": "0.5.0",
+  "description": "쇼핑몰 장바구니 품목을 읽어 K-에듀파인(전국 시도) 품목내역에 넣어 줍니다.",
+  "permissions": [
+    "sidePanel",
+    "storage",
+    "scripting",
+    "activeTab",
+    "tabs"
+  ],
+  "host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+  "background": {
+    "service_worker": "bg.js"
+  },
+  "side_panel": {
+    "default_path": "panel.html"
+  },
+  "action": {
+    "default_title": "품의작성 도우미 열기",
+    "default_icon": {
+      "16": "icons/16.png",
+      "48": "icons/48.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://klef.sen.go.kr/*",
+        "https://klef.pen.go.kr/*",
+        "https://klef.dge.go.kr/*",
+        "https://klef.ice.go.kr/*",
+        "https://klef.gen.go.kr/*",
+        "https://klef.dje.go.kr/*",
+        "https://klef.use.go.kr/*",
+        "https://klef.sje.go.kr/*",
+        "https://klef.goe.go.kr/*",
+        "https://klef.gwe.go.kr/*",
+        "https://klef.cbe.go.kr/*",
+        "https://klef.cne.go.kr/*",
+        "https://klef.jbe.go.kr/*",
+        "https://klef.jne.go.kr/*",
+        "https://klef.gbe.go.kr/*",
+        "https://klef.gne.go.kr/*",
+        "https://klef.jje.go.kr/*",
+        "https://klef.gbe.kr/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "all_frames": true,
+      "match_about_blank": true,
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": {
+    "16": "icons/16.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  }
+}
