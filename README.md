@@ -31,8 +31,8 @@
 </tr>
 <tr>
 <td>🧾 <a href="https://github.com/berryst41/school/tree/main/pumui"><b>품의작성 도우미</b></a></td>
-<td>쇼핑몰 장바구니 품목을 읽어 에듀파인 품목내역에 한 번에 넣어요 (크롬 확장 프로그램, 사용 영상 있음)</td>
-<td align="center"><a href="https://github.com/berryst41/school/raw/main/pumui/pumui-extension.zip"><b>⬇️&nbsp;받&#8288;기<br>v0.5.0</b></a></td>
+<td>쇼핑몰 장바구니를 읽어 에듀파인 품의 제목·본문·품목내역에 넣고 엑셀로도 저장해요 (크롬 확장 프로그램, 사용 영상 있음)</td>
+<td align="center"><a href="https://github.com/berryst41/school/raw/main/pumui/pumui-extension.zip"><b>⬇️&nbsp;받&#8288;기<br>v0.6.0</b></a></td>
 </tr>
 <tr>
 <td>📑 <a href="https://github.com/berryst41/school/tree/main/pdf-merge"><b>여러 문서 PDF 합본 도우미</b></a></td>
