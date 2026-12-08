@@ -1,6 +1,6 @@
 // 에듀파인(전국 시도 klef.○○○.go.kr) 페이지(프레임 포함)에서 돈다. 다른 페이지에서는 돌지 않는다.
 // 1) 마지막으로 클릭한 입력 칸을 기억한다.
-// 2) 옆 창의 요청을 받아 품목내역을 넣는다. 저장·상신은 누르지 않는다.
+// 2) 옆 창의 요청을 받아 그 칸에 제목·본문·품목내역을 넣는다. 저장·상신은 누르지 않는다.
 (() => {
   if (window.__pumuiLoaded) return;
   window.__pumuiLoaded = true;
@@ -63,6 +63,20 @@
     fire(el, "input"); fire(el, "change");
     el.dispatchEvent(new FocusEvent("blur")); el.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
     return true;
+  }
+
+  // 본문: 편집기(contenteditable)면 줄과 띄어쓰기를 살려 HTML로, 일반 칸이면 글자로 넣는다. (v0.6.0에서 다시 넣음)
+  function insertBody(el, text) {
+    if (el.isContentEditable) {
+      el.focus();
+      const html = text.split("\n").map(line =>
+        "<p>" + (line.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/^ +| {2,}/g, m => "&nbsp;".repeat(m.length)) || "<br>") + "</p>"
+      ).join("");
+      const ok = document.execCommand("insertHTML", false, html);
+      if (!ok) document.execCommand("insertText", false, text);
+      return true;
+    }
+    return setValue(el, text);
   }
 
   // 같은 줄(행)에서 값을 넣을 수 있는 칸들
@@ -364,6 +378,13 @@
   chrome.runtime.onMessage.addListener((msg, sender, reply) => {
     (async () => {
       try {
+        // 제목·본문: 마지막으로 클릭한 칸에 넣는다 (비밀번호 칸은 S.el이 되지 않는다)
+        if (msg.type === "fillText" || msg.type === "fillBody") {
+          const el = S.el;
+          if (!el || !el.isConnected) return reply({ ok: false, why: "nofocus" });
+          const ok = msg.type === "fillBody" ? insertBody(el, msg.text) : setValue(el, msg.text);
+          return reply({ ok });
+        }
         if (msg.type === "fillGrid") {
           // 입력칸이 안 열린 채 칸만 클릭했으면 그 클릭한 곳에서 시작한다
           const el = S.click && S.click.isConnected && S.ct > S.t ? S.click : S.el;
