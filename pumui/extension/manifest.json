@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "품의작성 도우미",
-  "version": "0.5.0",
-  "description": "쇼핑몰 장바구니 품목을 읽어 K-에듀파인(전국 시도) 품목내역에 넣어 줍니다.",
+  "version": "0.6.0",
+  "description": "쇼핑몰 장바구니 품목을 읽어 K-에듀파인(전국 시도) 품의의 제목·본문·품목내역에 넣어 줍니다.",
   "permissions": [
     "sidePanel",
     "storage",

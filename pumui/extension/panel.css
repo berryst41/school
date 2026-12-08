@@ -38,3 +38,17 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .items .n{text-align:right;font-variant-numeric:tabular-nums}
 .items tfoot td{font-weight:700;background:var(--accent-soft);color:var(--accent-dark);padding:4px}
 .x{border:0;background:none;color:var(--muted);padding:2px}
+
+/* ③ 기안 내용·④ 에듀파인에 넣기 칸 (v0.6.0에서 다시 넣음) */
+label{display:flex;flex-direction:column;gap:3px;font-size:.8rem;color:var(--muted)}
+label small{font-size:.72rem}
+.opt{color:var(--muted);font-weight:normal;font-size:.9em}
+.grid2{display:grid;grid-template-columns:1fr 90px;gap:8px}
+select,textarea{font-size:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:5px 7px;width:100%;min-width:0}
+textarea{resize:vertical}
+.doc{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:10px}
+.doc .t{font-weight:700;border-bottom:2px solid var(--accent);padding-bottom:4px;margin-bottom:6px}
+.doc pre{margin:0;white-space:pre-wrap;font-size:.85rem;line-height:1.7}
+.steps{display:flex;flex-direction:column;gap:6px}
+.steps div{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.step{font-size:.8rem;color:var(--muted)}
