@@ -75,12 +75,17 @@ function Write-JsonFile($path, $obj) {
     $json = ConvertTo-Json -InputObject $obj -Depth 8 -Compress
     $tmp = "$path.tmp"
     [IO.File]::WriteAllText($tmp, $json, (New-Object Text.UTF8Encoding($false)))
-    for ($try = 0; $try -lt 5; $try++) {
+    # (v0.2.10) 보안 프로그램 등이 파일을 잠깐 붙잡으면 바꾸기가 실패할 수 있어요 → 더 오래 다시 해 보고, 끝내 실패하면 $Script:LastWriteOk = $false + 기록
+    $err = ''
+    for ($try = 0; $try -lt 10; $try++) {
         try {
             if (Test-Path $path) { [IO.File]::Replace($tmp, $path, [NullString]::Value) } else { [IO.File]::Move($tmp, $path) }
+            $Script:LastWriteOk = $true
             return
-        } catch { Start-Sleep -Milliseconds 200 }
+        } catch { $err = $_.Exception.Message; Start-Sleep -Milliseconds 300 }
     }
+    $Script:LastWriteOk = $false
+    Write-Log "저장 실패: $(Split-Path $path -Leaf) — $err"
 }
 
 function Write-Log($msg) {

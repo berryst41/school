@@ -122,10 +122,40 @@ $Script:Settings  = Read-Settings
 $Script:Done      = @{}
 $Script:DoneStamp = ''
 # done.json은 이 창과 AI 비서 PC 일꾼(폰 앱에서 체크한 것)이 함께 써요 → 바뀌면 다시 읽어요
+# (v0.2.10) 체크를 잃지 않게:
+#  - 읽기에 실패하면 빈 목록으로 바꾸지 않고 지금 것을 그대로 둬요($Script:DoneLoadOk = $false).
+#  - 체크·풀기는 $Script:DonePending에 먼저 담고, done.json에 저장이 끝나야 지워요. 실패하면 2초마다 다시 저장해요.
+$Script:DonePending = @{}
+$Script:DoneLoadOk  = $true
 function Load-Done {
-    $Script:Done = @{}
-    foreach ($d in @(Read-JsonFile $DoneJson @())) { if ($d) { $Script:Done[[string]$d] = $true } }
-    $Script:DoneStamp = if (Test-Path $DoneJson) { (Get-Item $DoneJson).LastWriteTimeUtc.Ticks } else { 0 }
+    $got = $null
+    if (Test-Path $DoneJson) {
+        for ($try = 0; $try -lt 3; $try++) {
+            try {
+                $txt = [IO.File]::ReadAllText($DoneJson, [Text.Encoding]::UTF8)
+                if ($txt.Trim() -ne '') { $got = @(ConvertFrom-Json $txt) }
+                if ($null -ne $got) { break }
+            } catch { }
+            Start-Sleep -Milliseconds 200
+        }
+    } else { $got = @() }
+    $Script:DoneLoadOk = ($null -ne $got)
+    if ($Script:DoneLoadOk) {
+        $Script:Done = @{}
+        foreach ($d in $got) { foreach ($x in @($d)) { if ($x) { $Script:Done[[string]$x] = $true } } }
+        $Script:DoneStamp = if (Test-Path $DoneJson) { (Get-Item $DoneJson).LastWriteTimeUtc.Ticks } else { 0 }
+    }
+    foreach ($k in @($Script:DonePending.Keys)) { if ($Script:DonePending[$k]) { $Script:Done[$k] = $true } else { $Script:Done.Remove($k) } }
+}
+function Flush-Done {
+    if ($Script:DonePending.Count -eq 0) { return }
+    Load-Done   # 다른 곳(폰 앱·PC 일꾼)에서 바뀐 것을 먼저 받고, 그 위에 내 체크를 얹어요
+    if (-not $Script:DoneLoadOk) { return }
+    Write-JsonFile $DoneJson @($Script:Done.Keys)
+    if ($Script:LastWriteOk) {
+        $Script:DonePending.Clear()
+        $Script:DoneStamp = (Get-Item $DoneJson).LastWriteTimeUtc.Ticks
+    }
 }
 Load-Done
 $Script:Seen      = $null      # 처음 그릴 때 본 항목들 (그 뒤에 생긴 건 '새 항목')
@@ -268,10 +298,9 @@ function New-ItemRow($it, $today) {
     $cb.Add_Click({
         param($s, $e)
         $id = [string]$s.Tag
-        Load-Done   # 다른 곳(폰 앱)에서 바뀐 것을 먼저 받아서 지우지 않게
+        $Script:DonePending[$id] = [bool]$s.IsChecked
         if ($s.IsChecked) { $Script:Done[$id] = $true } else { $Script:Done.Remove($id) }
-        Write-JsonFile $DoneJson @($Script:Done.Keys)
-        $Script:DoneStamp = (Get-Item $DoneJson).LastWriteTimeUtc.Ticks
+        Flush-Done   # 저장이 안 되면 2초마다 다시 해요(창 아래에 ⚠ 표시)
         Render-List
     })
     [Windows.Controls.DockPanel]::SetDock($cb, 'Left')
@@ -495,6 +524,11 @@ $timer.Add_Tick({
         $is = "$(if (Test-Path $ItemsJson) { (Get-Item $ItemsJson).LastWriteTimeUtc.Ticks } else { 0 }):$(if (Test-Path $MyJson) { (Get-Item $MyJson).LastWriteTimeUtc.Ticks } else { 0 }):$(if (Test-Path $EditsJson) { (Get-Item $EditsJson).LastWriteTimeUtc.Ticks } else { 0 })"
         $ss = if (Test-Path $StatusJson) { (Get-Item $StatusJson).LastWriteTimeUtc.Ticks } else { 0 }
         $ds = if (Test-Path $DoneJson) { (Get-Item $DoneJson).LastWriteTimeUtc.Ticks } else { 0 }
+        if ($Script:DonePending.Count) {   # 저장 못 한 체크가 있으면 다시 저장
+            Flush-Done
+            if ($Script:DonePending.Count) { $ui.StatusText.Foreground = '#FFE03131'; $ui.StatusText.Text = "⚠ 체크 $($Script:DonePending.Count)개를 아직 저장 못 했어요. 다시 해 보는 중…" }
+            else { $Script:StatusStamp = '' }
+        }
         if ($ds -ne $Script:DoneStamp) { Load-Done; $Script:ItemsStamp = '' }   # 폰 앱에서 체크한 게 들어오면 다시 그리기
         if ($is -ne $Script:ItemsStamp -or (Get-Date).Date -ne $Script:Day) {
             $Script:ItemsStamp = $is; $Script:Day = (Get-Date).Date; Render-List
