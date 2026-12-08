@@ -196,7 +196,15 @@ function Get-Date-Or-Null($s, $fmt) {
 function Test-Mine($it) { return ([string]$it.id) -match '^(my|app)-' }
 function Get-AllItems {
     $a = New-Object Collections.ArrayList
-    foreach ($it in @(Read-JsonFile $ItemsJson @())) { if ($it) { [void]$a.Add($it) } }
+    $ed = Read-JsonFile $EditsJson $null   # (v0.2.9) AI 비서 앱에서 고친 글·마감일을 덧씌워요
+    foreach ($it in @(Read-JsonFile $ItemsJson @())) {
+        if (-not $it) { continue }
+        if ($ed) {
+            $e = $ed.PSObject.Properties[[string]$it.id]
+            if ($e) { foreach ($k in 'kind','text','due','time') { if ($e.Value.PSObject.Properties[$k]) { $it | Add-Member -NotePropertyName $k -NotePropertyValue $e.Value.$k -Force } } }
+        }
+        [void]$a.Add($it)
+    }
     foreach ($it in @(Read-JsonFile $MyJson @())) { if ($it) { [void]$a.Add($it) } }
     return $a
 }
@@ -484,7 +492,7 @@ $timer.Add_Tick({
         if ($stopEvent.WaitOne(0)) { $win.Close(); return }
         if ($showEvent.WaitOne(0)) { Bring-Up }
         $Script:Tick++
-        $is = "$(if (Test-Path $ItemsJson) { (Get-Item $ItemsJson).LastWriteTimeUtc.Ticks } else { 0 }):$(if (Test-Path $MyJson) { (Get-Item $MyJson).LastWriteTimeUtc.Ticks } else { 0 })"
+        $is = "$(if (Test-Path $ItemsJson) { (Get-Item $ItemsJson).LastWriteTimeUtc.Ticks } else { 0 }):$(if (Test-Path $MyJson) { (Get-Item $MyJson).LastWriteTimeUtc.Ticks } else { 0 }):$(if (Test-Path $EditsJson) { (Get-Item $EditsJson).LastWriteTimeUtc.Ticks } else { 0 })"
         $ss = if (Test-Path $StatusJson) { (Get-Item $StatusJson).LastWriteTimeUtc.Ticks } else { 0 }
         $ds = if (Test-Path $DoneJson) { (Get-Item $DoneJson).LastWriteTimeUtc.Ticks } else { 0 }
         if ($ds -ne $Script:DoneStamp) { Load-Done; $Script:ItemsStamp = '' }   # 폰 앱에서 체크한 게 들어오면 다시 그리기
