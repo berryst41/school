@@ -158,5 +158,53 @@ window.__pumuiNexa = (() => {
     return report;
   }
 
-  return { fill };
+  // (v0.6.0에서 다시 넣음) 제목·본문 칸: 화면에 넣은 글자가 넥사크로 값에도 들어갔는지 확인하고, 아니면 맞춰 준다
+  function setText(path, text) {
+    const c = resolve(path);
+    if (!c || typeof c.set_value !== "function") return { ok: false };
+    if (c.value !== text) c.set_value(text);
+    return { ok: c.value === text };
+  }
+  // 위쪽 예산내역 표에서 지금 선택된 예산(세부사업·세부항목·산출내역)을 읽는다
+  function budgetName(gridPath) {
+    const pg = resolve(gridPath);
+    if (!pg) return "";
+    let top = pg.parent;
+    for (let k = 0; k < 4; k++) {
+      const up = top && top.parent && top.parent.parent;
+      if (!up || typeof up.components === "undefined") break;
+      top = up;
+    }
+    const WANT = ["세부사업", "세부항목", "산출내역"];
+    const q = [top], seen = new Set();
+    while (q.length && seen.size < 20000) {
+      const g = q.shift();
+      if (!g || seen.has(g)) continue;
+      seen.add(g);
+      q.push(...children(g));
+      if (g === pg || typeof g.getCellProperty !== "function") continue;
+      const nH = g.getCellCount("head"), nB = g.getCellCount("body");
+      const bodyByCol = {};
+      for (let i = 0; i < nB; i++) bodyByCol[g.getCellProperty("body", i, "col")] = i;
+      const cells = {};
+      for (let j = 0; j < nH; j++) {
+        const k = WANT.indexOf(norm(g.getCellProperty("head", j, "text")));
+        if (k >= 0 && cells[k] === undefined) cells[k] = bodyByCol[g.getCellProperty("head", j, "col")];
+      }
+      if (cells[0] === undefined && cells[2] === undefined) continue;
+      const ds = (g.getBindDataset && g.getBindDataset()) || dsOf(g.parent, g.binddataset);
+      if (!ds || !ds.rowcount) return "";
+      const row = g.currentrow >= 0 && g.currentrow < ds.rowcount ? g.currentrow : 0;
+      const text = c => {
+        if (c === undefined) return "";
+        let t = "";
+        try { t = g.getCellText ? g.getCellText(row, c) : ""; } catch (e) {}
+        if (!t) { const m = String(g.getCellProperty("body", c, "text") ?? "").match(/^bind:(.+)$/); if (m) t = ds.getColumn(row, m[1].trim()); }
+        return String(t ?? "").trim();
+      };
+      return [0, 1, 2].map(k => text(cells[k])).filter(Boolean).join(" / ");
+    }
+    return "";
+  }
+  return { fill, setText, budgetName };
 })();

@@ -32,12 +32,42 @@
 </section>
 
 <section class="box">
-  <h2>③ 에듀파인에 넣기</h2>
-  <p class="hint blue">에듀파인(전국 시도) 품목내역이 비어 있으면 에듀파인의 <b>[행추가 +]를 한 번</b> 누르고, 첫 줄 <b>'내용' 칸을 클릭</b>한 뒤 아래 버튼을 누르세요. 나머지 줄은 도우미가 행추가를 눌러 채워요. 저장·상신은 직접 누르세요.</p>
-  <div class="btns"><button id="fillGrid" class="primary">품목내역 넣기</button></div>
-  <div class="state" id="fillState" role="status"></div>
+  <h2>③ 기안 내용</h2>
+  <div class="grid2">
+    <label>기안 양식
+      <select id="fmt">
+        <option value="simple">우리 학교 양식 (관련·붙임)</option>
+        <option value="short">아주 간단</option>
+      </select>
+    </label>
+    <label>학년도<input id="year" type="number"></label>
+  </div>
+  <label>사업 내용 <small>"○○에 필요한 물품을"의 ○○</small><input id="project" placeholder="예: 체육 전담교사 교육과정 운영"></label>
+  <label>기안 품목 이름 <b class="opt">(선택)</b> <small>"품목: ○○ 외 N종"</small><input id="label" placeholder="비워 두면 첫 품목 이름"></label>
+  <label>관련 <b class="opt">(선택)</b> <small>한 줄에 하나씩</small><textarea id="refs" rows="2" placeholder="예: ○○초등학교-1234(2026. 4. 2.)"></textarea></label>
+  <label>시장조사처 <small>쉼표로 구분 · 장바구니를 읽으면 쇼핑몰 이름이 들어가요</small><input id="vendor" placeholder="예: 쿠팡, 오피스디포"></label>
+  <div class="doc">
+    <div class="t" id="pvTitle"></div>
+    <pre id="pvBody"></pre>
+  </div>
 </section>
 
+<section class="box">
+  <h2>④ 에듀파인에 넣기</h2>
+  <p class="hint blue">에듀파인 화면에서 <b>넣을 칸을 먼저 한 번 클릭</b>한 뒤 버튼을 누르세요. 품목내역이 비어 있으면 에듀파인의 <b>[행추가 +]를 한 번</b> 누르고 첫 줄 <b>'내용' 칸</b>을 클릭하세요. 나머지 줄은 도우미가 행추가를 눌러 채워요. 저장·상신은 직접 누르세요.</p>
+  <label>예산 이름 <small>비워 두면 품목내역을 넣을 때 에듀파인에서 선택된 예산(세부사업·세부항목·산출내역)을 읽어 적어요</small><input id="budget" placeholder="예: 과학교육 운영"></label>
+  <div class="steps">
+    <div><span class="step">제목 칸 클릭 →</span><button id="fillTitle">제목 넣기</button></div>
+    <div><span class="step">본문 칸 클릭 →</span><button id="fillBody">본문 넣기</button></div>
+    <div><span class="step">품목내역 첫 줄 '내용' 칸 클릭 →</span><button id="fillGrid" class="primary">품목내역 넣기</button></div>
+  </div>
+  <div class="state" id="fillState" role="status"></div>
+  <div class="btns"><button id="readBudget">에듀파인 예산 이름 읽어 오기</button></div>
+  <div class="btns"><button id="xlsx">품목내역 엑셀 받기</button><button id="exportList">품의 내용 엑셀로 저장</button></div>
+  <p class="hint">품목내역이 잘 안 들어가면 <b>품목내역 엑셀</b>을 받아 에듀파인 품목내역의 [파일 ↑]로 올릴 수 있어요.</p>
+</section>
+
+<script src="lib/xlsx.full.min.js"></script>
 <script src="panel.js"></script>
 </body>
 </html>
