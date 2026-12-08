@@ -53,3 +53,21 @@ textarea{resize:vertical}
 .steps{display:flex;flex-direction:column;gap:6px}
 .steps div{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .step{font-size:.8rem;color:var(--muted)}
+
+/* v0.7.0: 읽는 방식·예산별 넣기·양식 고치기 */
+.modes{display:flex;flex-wrap:wrap;gap:4px 12px}
+label.radio{display:flex;align-items:center;gap:4px;color:var(--ink);font-size:.8rem;cursor:pointer}
+label.radio input{width:auto;margin:0;display:inline}
+.items td.pick{white-space:nowrap;text-align:center}
+.items input.sel{width:auto;margin:0}
+.items tr.done td{background:var(--accent-soft)}
+.items tr.done input[data-k]{color:var(--muted)}
+.badge{border:0;background:var(--accent);color:#fff;border-radius:8px;padding:0 5px;font-size:.66rem;margin-left:2px;cursor:pointer}
+#pickInfo,#allInfo{font-weight:400;color:var(--muted);margin-left:4px}
+.items tfoot tr.all td{background:none;border-top:1px solid var(--line);color:var(--ink)}
+.tplbox{border:1px dashed var(--accent);border-radius:6px;padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--accent-soft)}
+.tplbox[hidden]{display:none}
+.tplbox textarea{font-size:.8rem;line-height:1.6}
+.tplhelp summary{cursor:pointer;font-size:.8rem;font-weight:700;color:var(--accent-dark)}
+.tplhelp ul{margin:6px 0 0;padding-left:16px;font-size:.76rem;color:var(--ink);display:flex;flex-direction:column;gap:3px}
+.tplhelp code{background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:0 3px;font-size:.74rem}

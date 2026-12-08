@@ -13,6 +13,11 @@
 <section class="box">
   <h2>① 장바구니 읽기</h2>
   <p class="hint">쇼핑몰에 로그인된 상태에서 장바구니 화면을 열고 누르세요. 체크된 상품만 읽어요. (모든 쇼핑몰)</p>
+  <div class="modes" role="radiogroup" aria-label="읽는 방식">
+    <label class="radio" title="표를 비우고 지금 장바구니 품목으로 새로 채워요"><input type="radio" name="mode" value="replace" checked> 새로 채우기</label>
+    <label class="radio" title="표에 있던 품목은 그대로 두고, 읽은 품목을 아래에 더해요 (다른 쇼핑몰 장바구니를 합칠 때)"><input type="radio" name="mode" value="append"> 뒤에 덧붙이기</label>
+    <label class="radio" title="표에 이미 있는 품목(이름·규격이 같은 것)은 빼고 새 품목만 더해요"><input type="radio" name="mode" value="new"> 새 품목만 덧붙이기</label>
+  </div>
   <div class="btns"><button id="readCart" class="primary">이 페이지에서 장바구니 읽기</button></div>
   <div class="state" id="readState" role="status"></div>
 </section>
@@ -22,12 +27,14 @@
   <p class="hint red">배송비는 업체(상품)마다 따로 그 품목 아래 줄에 넣어요. 예상단가가 수량으로 나누어떨어지지 않으면 공란으로 두고 예상금액만 넣어요.</p>
   <div class="items">
     <table>
-      <thead><tr><th>내용</th><th>규격</th><th>수량</th><th>단위</th><th>예상단가</th><th>예상금액</th><th></th></tr></thead>
+      <thead><tr><th title="이번에 넣을 품목 고르기">넣기</th><th>내용</th><th>규격</th><th>수량</th><th>단위</th><th>예상단가</th><th>예상금액</th><th></th></tr></thead>
       <tbody id="rows"></tbody>
-      <tfoot><tr><td colspan="5">합계</td><td id="sum" class="n">0</td><td></td></tr></tfoot>
+      <tfoot><tr><td colspan="6">이번에 넣을 것 <small id="pickInfo"></small></td><td id="sum" class="n">0</td><td></td></tr><tr class="all"><td colspan="6">전체 합계 <small id="allInfo"></small></td><td id="sumAll" class="n">0</td><td></td></tr></tfoot>
     </table>
   </div>
   <p class="warn">⚠ 쇼핑몰 화면에 따라 잘못 읽을 수 있고 할인율 적용이 포함 안 될 수 있으니 장바구니 화면과 꼭 비교해 주세요. 잘못된 칸은 직접 고칠 수 있어요.</p>
+  <p class="hint">예산을 나눠 넣을 때: 이번 예산에 넣을 품목만 <b>체크</b>하세요. 제목·본문·품목내역·엑셀이 체크한 것만으로 만들어져요. 체크하지 않으면 아직 안 넣은 품목을 모두 넣어요. 넣은 품목에는 <b>✓1차</b>처럼 표시돼요(누르면 표시를 지워요).</p>
+  <div class="btns"><button id="pickLeft">안 넣은 것 모두 체크</button><button id="pickNone">체크 모두 풀기</button></div>
   <div class="btns"><button id="addRow">+ 품목 추가</button><button id="clearAll">모두 지우기</button></div>
 </section>
 
@@ -35,12 +42,29 @@
   <h2>③ 기안 내용</h2>
   <div class="grid2">
     <label>기안 양식
-      <select id="fmt">
-        <option value="simple">우리 학교 양식 (관련·붙임)</option>
-        <option value="short">아주 간단</option>
-      </select>
+      <select id="fmt"></select>
     </label>
-    <label>학년도<input id="year" type="number"></label>
+    <label>학년도<input id="year" type="number" title="3월 1일이 되면 새 학년도로 저절로 바뀌어요"></label>
+  </div>
+  <div class="btns"><button id="tplEdit">✏️ 양식 고치기 · 새 양식 만들기</button></div>
+  <div id="tplBox" class="tplbox" hidden>
+    <p class="hint">학교마다 양식이 달라요. 지금 고른 양식을 바로 고치거나, <b>새 양식 만들기</b>로 복사본을 만들어 우리 학교에 맞게 고쳐 쓰세요. 학교를 옮기면 새 양식을 만들거나, 그 학교 선생님께 받은 <b>양식 파일</b>을 불러오면 돼요.</p>
+    <label>양식 이름<input id="tplName" placeholder="예: ○○초 양식"></label>
+    <label>제목<input id="tplTitle"></label>
+    <label>본문<textarea id="tplBody" rows="9"></textarea></label>
+    <details class="tplhelp">
+      <summary>바꿔 넣는 말 (중괄호 { } 그대로 적어요)</summary>
+      <ul>
+        <li><code>{학년도}</code> 2026 · <code>{사업내용}</code> · <code>{품목}</code> 첫 품목 외 N종 · <code>{예산}</code> · <code>{오늘}</code> 2026. 12. 8.</li>
+        <li><code>{금액}</code> 35,900 · <code>{금액한글}</code> 삼만오천구백 · <code>{시장조사처}</code> · <code>{관련}</code></li>
+        <li><code>{번호}</code> 1, 2, 3… 차례로 · <code>{가}</code> 가, 나, 다… (<code>{번호}</code> 줄이 나오면 다시 '가'부터)</li>
+        <li>관련·시장조사처·예산처럼 <b>비어 있는 말이 든 줄은 저절로 빠져요.</b> 관련이 여러 줄이면 "1. 관련" 아래 "가. …"로 나눠 적어요.</li>
+        <li><code>{끝}</code>만 적은 줄은 바로 윗줄 끝에 "  끝."을 붙여요.</li>
+      </ul>
+    </details>
+    <div class="btns"><button id="tplCopy">＋ 새 양식 만들기 (지금 양식 복사)</button><button id="tplReset" hidden>처음 양식으로 되돌리기</button><button id="tplDel">이 양식 지우기</button></div>
+    <div class="btns"><button id="tplExport">양식 파일로 내보내기</button><button id="tplImport">양식 파일 불러오기</button><input id="tplFile" type="file" accept=".json,application/json" hidden><button id="tplClose">닫기</button></div>
+    <div class="state" id="tplState" role="status"></div>
   </div>
   <label>사업 내용 <small>"○○에 필요한 물품을"의 ○○</small><input id="project" placeholder="예: 체육 전담교사 교육과정 운영"></label>
   <label>기안 품목 이름 <b class="opt">(선택)</b> <small>"품목: ○○ 외 N종"</small><input id="label" placeholder="비워 두면 첫 품목 이름"></label>
