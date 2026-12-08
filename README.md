@@ -30,9 +30,14 @@
 <td align="center"><a href="https://berryst41.github.io/school/docs/github-guide.html"><b>📖&nbsp;보&#8288;기</b></a></td>
 </tr>
 <tr>
-<td>🧾 <a href="https://github.com/berryst41/school/tree/main/pumui"><b>품의 기안 도우미</b></a></td>
-<td>쇼핑몰 장바구니로 품의 기안을 쓰고 에듀파인에 바로 채워요 (크롬 확장 프로그램)</td>
-<td align="center"><a href="https://github.com/berryst41/school/raw/main/pumui/pumui-extension.zip"><b>⬇️&nbsp;받&#8288;기<br>v0.2.0</b></a></td>
+<td>🧾 <a href="https://github.com/berryst41/school/tree/main/pumui"><b>품의작성 도우미</b></a></td>
+<td>쇼핑몰 장바구니 품목을 읽어 에듀파인 품목내역에 한 번에 넣어요 (크롬 확장 프로그램, 사용 영상 있음)</td>
+<td align="center"><a href="https://github.com/berryst41/school/raw/main/pumui/pumui-extension.zip"><b>⬇️&nbsp;받&#8288;기<br>v0.5.0</b></a></td>
+</tr>
+<tr>
+<td>📑 <a href="https://github.com/berryst41/school/tree/main/pdf-merge"><b>여러 문서 PDF 합본 도우미</b></a></td>
+<td>한글·엑셀·PDF 파일을 번호 순서대로 하나의 인쇄용 합본 PDF로 묶어요 (윈도우 프로그램, 사용 영상 있음)</td>
+<td align="center"><a href="https://github.com/berryst41/school/raw/main/pdf-merge/pdf-merge.zip"><b>⬇️&nbsp;받&#8288;기<br>v1.0.0</b></a></td>
 </tr>
 <tr>
 <td>🖥️ <a href="https://github.com/berryst41/school/tree/main/main-monitor"><b>메인 모니터로 열기</b></a></td>
@@ -119,8 +124,14 @@ school/
 │   └── README.md        설명
 ├── supabase.js          온라인 저장소 연결
 ├── pumui/
-│   ├── extension/       🧾 품의 기안 도우미 (크롬 확장 프로그램)
+│   ├── extension/       🧾 품의작성 도우미 (크롬 확장 프로그램)
 │   ├── pumui-extension.zip  내려받기용 압축 파일
+│   ├── guide.mp4        사용 설명 영상
+│   └── README.md        설명
+├── pdf-merge/
+│   ├── program/         📑 여러 문서 PDF 합본 도우미 (윈도우 프로그램)
+│   ├── pdf-merge.zip    내려받기용 압축 파일
+│   ├── guide.mp4        사용 설명 영상
 │   └── README.md        설명
 ├── cool-ai/
 │   ├── program/         🤖 쿨메신저 비서 (윈도우 프로그램)
