@@ -252,13 +252,13 @@ $("tplFile").onchange = async e => {
     const list = (Array.isArray(data) ? data : data.templates || []).filter(t => t && typeof t.body === "string")
       .map(t => ({ name: String(t.name || "불러온 양식").slice(0, 40), title: String(t.title || ""), body: String(t.body) }));
     if (!list.length) throw new Error("양식이 없어요");
-    let added = 0, replaced = 0, firstId = "";
+    let added = 0, replaced = 0, firstNew = "", firstSame = "";
     for (const t of list) {
       const same = templates.find(x => x.name === t.name);
-      if (same) { Object.assign(same, t); replaced++; firstId ||= same.id; }
-      else { const id = newId(); templates.push({ id, ...t }); added++; firstId ||= id; }
+      if (same) { Object.assign(same, t); replaced++; firstSame ||= same.id; }
+      else { const id = newId(); templates.push({ id, ...t }); added++; firstNew ||= id; }
     }
-    form.fmt = firstId;
+    form.fmt = firstNew || firstSame; // 새로 들어온 양식을 먼저 고른다
     drawTemplates(); showTplEditor(); render(); save();
     say("tplState", `양식을 불러왔어요 (새로 ${added}개${replaced ? `, 같은 이름 ${replaced}개는 새 내용으로 바꿈` : ""}).`, "ok");
   } catch (err) {
