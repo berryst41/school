@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>내 한 표의 힘</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap">
+<style>
+/* 전교 대의원 선거 사전교육 슬라이드 (5학년)
+   종이 투표용지 + 빨간 기표 도장 느낌. 교실 TV에서 멀리서도 보이게 큰 글씨. */
+:root{
+  --paper:#fbf6ec; --card:#ffffff; --ink:#1f2a44; --soft:#5b6478; --line:#1f2a44;
+  --red:#d7263d; --blue:#1d5fbf; --gold:#f2b134; --green:#2e9e5b;
+  --redsoft:#fde4e7; --bluesoft:#e3edfb; --goldsoft:#fdf0d2; --greensoft:#dff3e7;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#2a3350;overflow:hidden}
+body{font-family:"Noto Sans KR",system-ui,sans-serif;color:var(--ink)}
+h1,h2,h3,.jua{font-family:"Jua","Noto Sans KR",sans-serif;font-weight:400;margin:0}
+
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center center}
+.slide{position:absolute;inset:0;background:var(--paper);border-radius:18px;padding:70px 90px 90px;
+  display:none;flex-direction:column;overflow:hidden;
+  background-image:radial-gradient(circle at 1px 1px,rgba(31,42,68,.07) 1px,transparent 0);background-size:26px 26px}
+.slide.on{display:flex}
+.slide::after{content:"";position:absolute;left:0;right:0;top:0;height:14px;
+  background:repeating-linear-gradient(90deg,var(--red) 0 60px,var(--paper) 60px 70px,var(--blue) 70px 130px,var(--paper) 130px 140px)}
+
+.kicker{font-family:"Jua";font-size:34px;color:var(--red);margin-bottom:6px}
+h2{font-size:76px;line-height:1.12;margin-bottom:30px}
+h2 .hl{background:linear-gradient(transparent 62%,var(--goldsoft) 62%)}
+p.lead{font-size:38px;line-height:1.55;margin:0 0 20px;font-weight:500}
+.small{font-size:28px;color:var(--soft)}
+b.r{color:var(--red)} b.b{color:var(--blue)} b.g{color:var(--green)}
+
+.grid{display:grid;gap:26px;flex:1;min-height:0}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.box{background:var(--card);border:4px solid var(--line);border-radius:26px;padding:28px 30px;box-shadow:0 8px 0 var(--line)}
+.box h3{font-size:44px;margin-bottom:10px}
+.box p{font-size:30px;line-height:1.5;margin:0;font-weight:500}
+.emoji{font-size:74px;line-height:1;margin-bottom:12px}
+
+/* 차례로 나타나기 */
+.step{opacity:0;transform:translateY(18px);transition:opacity .35s,transform .35s}
+.step.shown{opacity:1;transform:none}
+
+/* 뒤집기 카드 */
+.flip{cursor:pointer;position:relative;background:var(--card);border:4px solid var(--line);border-radius:24px;
+  box-shadow:0 7px 0 var(--line);padding:22px 26px;display:flex;flex-direction:column;justify-content:center;transition:transform .1s}
+.flip:active{transform:translateY(4px);box-shadow:0 3px 0 var(--line)}
+.flip .q{font-size:32px;font-weight:700;line-height:1.4}
+.flip .a{display:none;margin-top:10px;font-size:26px;line-height:1.45;font-weight:500;color:var(--soft)}
+.flip .mark{position:absolute;right:16px;top:10px;font-family:"Jua";font-size:58px;display:none}
+.flip.open .a,.flip.open .mark{display:block}
+.flip.open.ok{background:var(--greensoft)} .flip.open.no{background:var(--redsoft)}
+.flip.open.ok .mark{color:var(--green)} .flip.open.no .mark{color:var(--red)}
+.flip .tap{position:absolute;right:20px;bottom:12px;font-size:20px;color:#9aa2b3}
+.flip.open .tap{display:none}
+.flip .q{padding-right:60px}
+
+/* 기표 도장 */
+.stamp{width:150px;height:150px;border:9px solid var(--red);border-radius:50%;display:grid;place-items:center;
+  color:var(--red);font-family:"Jua";font-size:96px;transform:rotate(-12deg);opacity:.9}
+
+/* 헌법 인용 */
+.law{background:var(--card);border-left:14px solid var(--blue);border-radius:10px 26px 26px 10px;padding:30px 40px;
+  font-size:40px;line-height:1.6;font-weight:700;box-shadow:0 6px 0 rgba(31,42,68,.18)}
+.law small{display:block;font-size:26px;color:var(--soft);font-weight:500;margin-bottom:6px}
+.law em{font-style:normal;color:var(--red);background:var(--redsoft);border-radius:8px;padding:0 6px}
+
+/* 원칙 슬라이드 */
+.pr-head{display:flex;align-items:center;gap:34px;margin-bottom:28px}
+.pr-badge{width:190px;height:190px;border-radius:50%;display:grid;place-items:center;color:#fff;font-family:"Jua";
+  font-size:64px;flex:none;box-shadow:0 8px 0 var(--line);border:5px solid var(--line)}
+.pr-head h2{margin:0;font-size:84px}
+.pr-head .one{font-size:40px;font-weight:700;margin-top:8px}
+
+.tip{margin-top:auto;background:var(--goldsoft);border:3px dashed #c48a10;border-radius:20px;padding:18px 26px;font-size:28px;line-height:1.5;font-weight:500}
+
+table.vs{width:100%;border-collapse:separate;border-spacing:0;font-size:32px;background:var(--card);border:4px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:0 8px 0 var(--line)}
+table.vs th,table.vs td{padding:20px 26px;border-bottom:3px solid #e6dfd0;text-align:left;line-height:1.4}
+table.vs tr:last-child td{border-bottom:0}
+table.vs th{font-family:"Jua";font-weight:400;font-size:40px}
+table.vs th.no{background:var(--redsoft);color:var(--red)} table.vs th.ok{background:var(--greensoft);color:var(--green)}
+table.vs td.k{font-weight:700;width:22%;background:#f6f1e6}
+
+ul.promise{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:22px 30px}
+ul.promise li{background:var(--card);border:4px solid var(--line);border-radius:22px;padding:20px 26px;font-size:32px;font-weight:700;line-height:1.4;box-shadow:0 6px 0 var(--line);display:flex;gap:18px;align-items:center}
+ul.promise li span{font-size:50px}
+
+/* 선생님 말 */
+.note{position:absolute;left:90px;right:90px;bottom:84px;background:#1f2a44;color:#fff;border-radius:18px;padding:18px 26px;
+  font-size:24px;line-height:1.6;display:none;box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:5}
+.note::before{content:"🧑‍🏫 선생님 말 예시";display:block;font-family:"Jua";color:var(--gold);font-size:24px;margin-bottom:4px}
+body.notes .note{display:block}
+
+/* 아래 막대 */
+.bar{position:absolute;left:0;right:0;bottom:0;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 30px;
+  font-size:22px;color:var(--soft);border-top:2px solid #e6dfd0;background:rgba(251,246,236,.94);z-index:6}
+.bar button{font:inherit;font-family:"Jua";font-size:24px;background:var(--card);border:3px solid var(--line);border-radius:14px;padding:6px 18px;cursor:pointer;color:var(--ink);margin-left:8px}
+.bar button:hover{background:var(--goldsoft)}
+.prog{flex:1;height:10px;background:#e6dfd0;border-radius:6px;margin:0 26px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--red);width:0;transition:width .3s}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- 1. 표지 -->
+<section class="slide" data-note="오늘은 우리 학교 대표, 전교 대의원을 뽑는 날이에요. 투표하기 전에 '어떤 마음으로 한 표를 써야 할까?'를 함께 생각해 봐요.">
+  <div style="flex:1;display:flex;align-items:center;gap:70px">
+    <div style="flex:1">
+      <div class="kicker">전교 대의원 선거 사전교육</div>
+      <h1 style="font-size:130px;line-height:1.05;margin:10px 0 30px">내 한 표의 힘</h1>
+      <p class="lead" style="font-size:44px">우리 학교의 대표를 뽑는 날,<br>어떤 마음으로 투표해야 할까요?</p>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:30px">
+      <div class="stamp" style="width:280px;height:280px;font-size:180px;border-width:14px">卜</div>
+      <div class="small">▲ 투표 도장 모양 '점 복(卜)'</div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. 대의원이란 -->
+<section class="slide" data-note="'대의원'이라는 말을 한자로 풀어 보면 '우리를 대신해서 의논하는 사람'이에요. 전교생이 모두 회의할 수는 없으니까 대표를 뽑아 우리 목소리를 맡기는 거예요.">
+  <div class="kicker">생각 열기</div>
+  <h2>'대의원'은 <span class="hl">무슨 뜻</span>일까요?</h2>
+  <div class="grid g3" style="flex:none;margin-bottom:34px">
+    <div class="box step" style="text-align:center"><div class="jua" style="font-size:110px;color:var(--red)">代</div><h3>대신할 대</h3></div>
+    <div class="box step" style="text-align:center"><div class="jua" style="font-size:110px;color:var(--blue)">議</div><h3>의논할 의</h3></div>
+    <div class="box step" style="text-align:center"><div class="jua" style="font-size:110px;color:var(--green)">員</div><h3>사람 원</h3></div>
+  </div>
+  <p class="lead step" style="text-align:center;font-size:46px">➡ <b class="r">우리를 대신해서</b> 학교 일을 <b class="b">의논하는 사람</b></p>
+  <p class="small step" style="text-align:center">전교생의 의견 모으기 · 학교 행사 계획하기 · 학교생활 규칙 의논하기</p>
+</section>
+
+<!-- 3. 버스 기사 비유 -->
+<section class="slide" data-note="손을 들어 보게 해요. 'A가 좋은 사람 손! B가 좋은 사람 손!' 그리고 물어봐요. '재미있는 친구도 좋은 친구지만, 운전대를 맡길 때는 무엇을 봐야 할까요?'">
+  <div class="kicker">질문 하나</div>
+  <h2>소풍 가는 버스, <span class="hl">누구에게 운전대</span>를 맡길까요?</h2>
+  <div class="grid g2">
+    <div class="box" style="background:var(--goldsoft)">
+      <div class="emoji">😆</div><h3>A. 제일 웃기고 인기 많은 친구</h3>
+      <p>같이 놀면 정말 재미있어요.<br>그런데 길은 잘 몰라요.</p>
+    </div>
+    <div class="box" style="background:var(--bluesoft)">
+      <div class="emoji">🚌</div><h3>B. 길을 알고 안전하게 운전하는 사람</h3>
+      <p>조금 조용하지만,<br>모두를 목적지까지 안전하게 데려가요.</p>
+    </div>
+  </div>
+  <p class="lead step" style="margin-top:30px;text-align:center">대표를 뽑는 것도 같아요. <b class="r">"좋아하는 사람"</b>보다 <b class="b">"맡길 수 있는 사람"</b>!</p>
+</section>
+
+<!-- 4. 이런 이유로 뽑아도 될까 -->
+<section class="slide" data-note="카드를 하나씩 눌러 가며 아이들에게 먼저 ⭕❌를 물어본 뒤 정답을 열어요. 정답보다 '왜 그런지' 이야기 나누는 게 중요해요.">
+  <div class="kicker">⭕ ❌ 퀴즈</div>
+  <h2>이런 이유로 뽑아도 될까요?</h2>
+  <div class="grid g4" style="grid-template-rows:1fr 1fr">
+    <div class="flip no"><span class="mark">❌</span><div class="q">나랑 제일 친한 친구라서</div><div class="a">친한 것과 일을 잘하는 것은 달라요.</div><span class="tap">눌러 보기</span></div>
+    <div class="flip ok"><span class="mark">⭕</span><div class="q">공약이 우리 학교에 꼭 필요해서</div><div class="a">무엇을 할지 보고 고르는 것, 최고예요!</div><span class="tap">눌러 보기</span></div>
+    <div class="flip no"><span class="mark">❌</span><div class="q">반 친구들이 다 뽑는다고 해서</div><div class="a">내 표는 내 생각으로! 따라 하기 투표는 그만.</div><span class="tap">눌러 보기</span></div>
+    <div class="flip ok"><span class="mark">⭕</span><div class="q">평소에 약속을 잘 지키는 친구라서</div><div class="a">약속 지키는 사람이 공약도 지켜요.</div><span class="tap">눌러 보기</span></div>
+    <div class="flip no"><span class="mark">❌</span><div class="q">간식을 사 준다고 해서</div><div class="a">물건으로 표를 사는 건 선거에서 절대 안 되는 일이에요.</div><span class="tap">눌러 보기</span></div>
+    <div class="flip ok"><span class="mark">⭕</span><div class="q">다른 사람 말을 잘 들어 줘서</div><div class="a">대표는 모두의 목소리를 전하는 사람이에요.</div><span class="tap">눌러 보기</span></div>
+    <div class="flip no"><span class="mark">❌</span><div class="q">얼굴이 잘생기고 예뻐서</div><div class="a">겉모습은 학교를 바꾸지 못해요.</div><span class="tap">눌러 보기</span></div>
+    <div class="flip ok"><span class="mark">⭕</span><div class="q">어려운 친구를 먼저 도와주는 모습을 봐서</div><div class="a">평소 행동이 그 사람을 보여 줘요.</div><span class="tap">눌러 보기</span></div>
+  </div>
+</section>
+
+<!-- 5. 인기투표 vs 대표 선거 -->
+<section class="slide" data-note="인기투표는 '누가 제일 좋아?'를 묻는 것이고, 선거는 '누가 우리를 위해 일을 잘할까?'를 묻는 거예요. 오늘 우리가 하는 건 인기투표가 아니라 선거예요.">
+  <div class="kicker">무엇이 다를까요?</div>
+  <h2><span class="hl">인기투표</span>와 <span class="hl">대표 선거</span></h2>
+  <table class="vs">
+    <tr><th></th><th class="no">❌ 인기투표</th><th class="ok">⭕ 대표 선거</th></tr>
+    <tr><td class="k">묻는 질문</td><td>"누가 제일 좋아?"</td><td>"누가 우리를 위해 일을 잘할까?"</td></tr>
+    <tr><td class="k">보는 것</td><td>친한 사이, 인기, 겉모습</td><td>공약, 평소 행동, 책임감</td></tr>
+    <tr><td class="k">고르는 방법</td><td>남들 따라, 기분대로</td><td>꼼꼼히 듣고, 내 생각으로</td></tr>
+    <tr><td class="k">결과</td><td>인기 많은 사람이 뽑혀요</td><td>학교가 더 좋아져요</td></tr>
+  </table>
+</section>
+
+<!-- 6. 좋은 리더 -->
+<section class="slide" data-note="'리더는 맨 앞에서 명령하는 사람일까요, 먼저 돕는 사람일까요?' 물어보고 시작해요. 네 가지를 하나씩 보여 주며 우리 주변에서 이런 모습을 본 적 있는지 이야기해요.">
+  <div class="kicker">좋은 리더는</div>
+  <h2>앞에 서는 사람이 아니라 <span class="hl">먼저 돕는 사람</span></h2>
+  <div class="grid g4">
+    <div class="box step"><div class="emoji">👂</div><h3>잘 듣는 사람</h3><p>내 생각만 말하지 않고 친구들 의견을 귀 기울여 들어요.</p></div>
+    <div class="box step"><div class="emoji">🤝</div><h3>약속을 지키는 사람</h3><p>한 말은 끝까지 책임져요. 못 지킬 약속은 하지 않아요.</p></div>
+    <div class="box step"><div class="emoji">⚖️</div><h3>모두를 위하는 사람</h3><p>친한 친구만 챙기지 않고 전교생을 똑같이 생각해요.</p></div>
+    <div class="box step"><div class="emoji">🙋</div><h3>먼저 움직이는 사람</h3><p>힘든 일, 귀찮은 일도 앞장서서 해요.</p></div>
+  </div>
+</section>
+
+<!-- 7. 공약 살펴보는 질문 -->
+<section class="slide" data-note="후보 연설을 들을 때 이 세 가지 질문을 머릿속에 떠올리며 들어 보자고 해요. 칠판에 적어 두어도 좋아요.">
+  <div class="kicker">연설 들을 때 꼭!</div>
+  <h2>공약을 살펴보는 <span class="hl">세 가지 질문</span></h2>
+  <div class="grid g3">
+    <div class="box step" style="background:var(--bluesoft)"><div class="emoji">🔍</div><h3>1. 지킬 수 있나요?</h3><p>학생 대표가 정말 할 수 있는 일인가요? 너무 거창하지 않나요?</p></div>
+    <div class="box step" style="background:var(--greensoft)"><div class="emoji">🏫</div><h3>2. 모두에게 도움이 되나요?</h3><p>몇몇 친구만이 아니라 우리 학교 모두에게 좋은 일인가요?</p></div>
+    <div class="box step" style="background:var(--goldsoft)"><div class="emoji">📝</div><h3>3. 구체적인가요?</h3><p>"열심히 하겠습니다" 말고, 무엇을 어떻게 할지 말했나요?</p></div>
+  </div>
+</section>
+
+<!-- 8. 공약 감별 퀴즈 -->
+<section class="slide" data-note="세 가지 질문으로 공약을 감별해 봐요. 먼저 아이들 생각을 듣고 카드를 열어요.">
+  <div class="kicker">공약 감별사 퀴즈</div>
+  <h2>좋은 공약일까요, 아닐까요?</h2>
+  <div class="grid g3" style="grid-template-rows:1fr 1fr">
+    <div class="flip no"><span class="mark">❌</span><div class="q">"제가 되면 숙제를 없애겠습니다!"</div><div class="a">학생 대표가 정할 수 없는 일이에요. 지킬 수 없는 약속!</div><span class="tap">눌러 보기</span></div>
+    <div class="flip ok"><span class="mark">⭕</span><div class="q">"학년마다 건의함을 두고, 한 달에 한 번 대의원회에서 이야기하겠습니다."</div><div class="a">할 수 있고, 모두에게 도움이 되고, 구체적이에요.</div><span class="tap">눌러 보기</span></div>
+    <div class="flip no"><span class="mark">❌</span><div class="q">"뽑아 주면 모두에게 과자를 쏘겠습니다!"</div><div class="a">물건으로 표를 얻으려는 건 공약이 아니에요.</div><span class="tap">눌러 보기</span></div>
+    <div class="flip no"><span class="mark">❌</span><div class="q">"급식에 매일 치킨이 나오게 하겠습니다!"</div><div class="a">듣기엔 좋지만 지킬 수 없고, 건강에도 좋지 않아요.</div><span class="tap">눌러 보기</span></div>
+    <div class="flip ok"><span class="mark">⭕</span><div class="q">"점심시간 운동장 놀이기구 순서표를 만들어 다툼을 줄이겠습니다."</div><div class="a">우리 학교 문제를 실제로 해결하는 공약이에요.</div><span class="tap">눌러 보기</span></div>
+    <div class="flip no"><span class="mark">❌</span><div class="q">"무조건 열심히 하겠습니다!"</div><div class="a">마음은 좋지만, 무엇을 할지 알 수 없어요.</div><span class="tap">눌러 보기</span></div>
+  </div>
+</section>
+
+<!-- 9. 헌법 제1조 -->
+<section class="slide" data-note="우리나라의 가장 높은 법, 헌법 제1조예요. 나라의 주인은 국민이고, 국민은 투표로 나라 일을 맡길 일꾼을 뽑아요. 우리 학교의 주인은 우리 학생들이고, 오늘 우리가 투표로 대표를 뽑아요.">
+  <div class="kicker">대한민국 헌법 이야기</div>
+  <h2>나라의 주인은 <span class="hl">누구</span>일까요?</h2>
+  <div class="law"><small>대한민국 헌법 제1조</small>① 대한민국은 민주공화국이다.<br>② 대한민국의 주권은 <em>국민</em>에게 있고,<br>&nbsp;&nbsp;&nbsp;&nbsp;모든 권력은 <em>국민</em>으로부터 나온다.</div>
+  <div class="grid g2 step" style="flex:none;margin-top:36px">
+    <div class="box" style="background:var(--bluesoft)"><h3>🇰🇷 나라에서는</h3><p>주인인 <b>국민</b>이 투표로<br>나라 일을 맡길 일꾼을 뽑아요.</p></div>
+    <div class="box" style="background:var(--goldsoft)"><h3>🏫 우리 학교에서는</h3><p>주인인 <b>학생</b>이 투표로<br>학교 일을 맡길 대표를 뽑아요.</p></div>
+  </div>
+</section>
+
+<!-- 10. 4원칙 한눈에 -->
+<section class="slide" data-note="헌법에는 대통령과 국회의원을 어떻게 뽑는지도 적혀 있어요. 빨간 네 낱말이 바로 '선거의 4원칙'이에요. 우리 학교 선거도 이 원칙을 따라요.">
+  <div class="kicker">헌법이 정한 약속</div>
+  <h2>선거의 <span class="hl">4원칙</span></h2>
+  <div class="law" style="font-size:38px"><small>대한민국 헌법 제67조 ①</small>대통령은 국민의 <em>보통</em>·<em>평등</em>·<em>직접</em>·<em>비밀</em>선거에 의하여 선출한다.<br><span style="font-size:26px;color:var(--soft);font-weight:500">※ 국회의원도 같은 원칙으로 뽑아요 (헌법 제41조 ①)</span></div>
+  <div class="grid g4" style="margin-top:34px">
+    <div class="box step" style="text-align:center;background:var(--redsoft)"><div class="emoji">🙌</div><h3>보통</h3><p>누구나</p></div>
+    <div class="box step" style="text-align:center;background:var(--bluesoft)"><div class="emoji">⚖️</div><h3>평등</h3><p>똑같이 한 표</p></div>
+    <div class="box step" style="text-align:center;background:var(--greensoft)"><div class="emoji">✋</div><h3>직접</h3><p>내가 직접</p></div>
+    <div class="box step" style="text-align:center;background:var(--goldsoft)"><div class="emoji">🤫</div><h3>비밀</h3><p>아무도 모르게</p></div>
+  </div>
+</section>
+
+<!-- 11. 보통선거 -->
+<section class="slide" data-note="옛날 여러 나라에서는 돈이 많거나 남자인 사람만 투표할 수 있었어요. 우리나라는 1948년 첫 선거부터 남녀 모두 투표할 수 있었어요. 지금은 만 18세 이상 국민이면 누구나 투표해요.">
+  <div class="pr-head">
+    <div class="pr-badge" style="background:var(--red)">보통</div>
+    <div><h2>보통선거</h2><div class="one">일정한 나이가 되면 <b class="r">누구나</b> 투표할 수 있어요.</div></div>
+  </div>
+  <div class="grid g2">
+    <div class="box"><h3>📜 옛날에는</h3><p>여러 나라에서 <b>돈이 많은 사람</b>이나 <b>남자</b>만 투표할 수 있었어요.<br><br>우리나라는 <b class="b">1948년 첫 선거</b>부터 남자도 여자도 모두 투표했어요. 지금은 <b class="b">만 18세 이상</b> 국민이면 누구나!</p></div>
+    <div class="box" style="background:var(--redsoft)"><h3>🏫 우리 학교에서는</h3><p>공부를 잘하든 못하든, 키가 크든 작든, 전학 온 지 얼마 안 됐든<br><br>투표할 수 있는 학생이라면 <b class="r">누구나 투표해요.</b></p></div>
+  </div>
+</section>
+
+<!-- 12. 평등선거 -->
+<section class="slide" data-note="대통령도 한 표, 우리 반 친구도 한 표. 표의 무게는 똑같아요. 그래서 내 한 표도 다른 사람의 한 표만큼 소중해요.">
+  <div class="pr-head">
+    <div class="pr-badge" style="background:var(--blue)">평등</div>
+    <div><h2>평등선거</h2><div class="one">한 사람이 <b class="b">한 표</b>씩, 표의 무게는 <b class="b">모두 똑같아요.</b></div></div>
+  </div>
+  <div class="grid g2">
+    <div class="box"><h3>⚖️ 나라에서는</h3><p>대통령도, 부자도, 막 어른이 된 청년도<br><b class="b">똑같이 한 표</b>예요.<br>누구의 표가 더 무겁지 않아요.</p></div>
+    <div class="box" style="background:var(--bluesoft)"><h3>🏫 우리 학교에서는</h3><p>회장도, 전교 1등도, 우리 반 막내도<br><b class="b">똑같이 한 표</b>.<br>그러니까 <b class="r">내 한 표도 똑같이 소중해요!</b></p></div>
+  </div>
+</section>
+
+<!-- 13. 직접선거 -->
+<section class="slide" data-note="투표는 다른 사람이 대신해 줄 수 없어요. '네가 알아서 찍어 줘'도, '내가 대신 찍어 줄게'도 안 돼요.">
+  <div class="pr-head">
+    <div class="pr-badge" style="background:var(--green)">직접</div>
+    <div><h2>직접선거</h2><div class="one">다른 사람이 대신하지 않고 <b class="g">내가 직접</b> 투표해요.</div></div>
+  </div>
+  <div class="grid g2">
+    <div class="box"><h3>✋ 나라에서는</h3><p>투표는 그 사람 본인만 할 수 있어요.<br>가족이라도 <b class="g">대신 투표해 줄 수 없어요.</b></p></div>
+    <div class="box" style="background:var(--greensoft)"><h3>🏫 우리 학교에서는</h3><p>❌ "내 거 네가 알아서 찍어 줘."<br>❌ "내가 대신 찍어 줄게."<br>⭕ 내 표는 <b class="g">내 손으로, 내 생각으로!</b></p></div>
+  </div>
+</section>
+
+<!-- 14. 비밀선거 -->
+<section class="slide" data-note="누구를 찍었는지 비밀이 지켜져야 눈치 보지 않고 자유롭게 고를 수 있어요. 그래서 투표소에는 가림막이 있어요. 오늘 '너 누구 찍었어?'는 묻지 않기로 약속해요.">
+  <div class="pr-head">
+    <div class="pr-badge" style="background:#c48a10">비밀</div>
+    <div><h2>비밀선거</h2><div class="one">누구를 뽑았는지 <b style="color:#a8740c">아무도 모르게</b> 투표해요.</div></div>
+  </div>
+  <div class="grid g2" style="flex:none">
+    <div class="box"><h3>🤫 왜 비밀일까요?</h3><p>비밀이 지켜져야 <b>눈치 보지 않고</b><br>내 생각대로 고를 수 있어요.<br>그래서 투표소에 <b>가림막</b>이 있어요.</p></div>
+    <div class="box" style="background:var(--goldsoft)"><h3>🏫 우리 학교에서는</h3><p>❌ "너 누구 찍었어?" 묻기<br>❌ 친구 투표용지 엿보기<br>❌ 누구 찍었는지 보여 달라고 조르기</p></div>
+  </div>
+  <div class="tip step">💡 <b>하나 더!</b> "나 안 뽑으면 안 놀아 줄 거야" 같은 말은 친구가 <b>자유롭게 고를 권리</b>를 빼앗는 말이에요. 투표는 누구의 강요 없이 내 뜻대로 하는 거예요.</div>
+</section>
+
+<!-- 15. 4원칙 퀴즈 -->
+<section class="slide" data-note="상황을 읽어 주고 '어떤 원칙을 어겼을까요?'를 물어봐요. 모둠별로 손가락(1 보통, 2 평등, 3 직접, 4 비밀)으로 답하게 해도 재미있어요.">
+  <div class="kicker">4원칙 퀴즈</div>
+  <h2>어떤 원칙을 어겼을까요?</h2>
+  <div class="grid g2" style="grid-template-rows:1fr 1fr">
+    <div class="flip no"><span class="mark" style="font-size:44px">평등</span><div class="q">"회장은 2표씩 투표하게 해요."</div><div class="a">한 사람에 한 표, 표의 무게는 똑같아야 해요 → <b>평등선거</b></div><span class="tap">눌러 보기</span></div>
+    <div class="flip no"><span class="mark" style="font-size:44px">비밀</span><div class="q">"옆 친구가 '누구 찍었는지 보여 줘' 하며 내 용지를 들여다봐요."</div><div class="a">누구를 뽑았는지는 나만 알아야 해요 → <b>비밀선거</b></div><span class="tap">눌러 보기</span></div>
+    <div class="flip no"><span class="mark" style="font-size:44px">직접</span><div class="q">"결석한 친구의 표를 짝꿍이 대신 찍어 줘요."</div><div class="a">투표는 본인이 직접 해야 해요 → <b>직접선거</b></div><span class="tap">눌러 보기</span></div>
+    <div class="flip no"><span class="mark" style="font-size:44px">보통</span><div class="q">"지난주에 지각한 사람은 투표할 수 없어요."</div><div class="a">투표할 수 있는 사람이라면 누구나 해야 해요 → <b>보통선거</b></div><span class="tap">눌러 보기</span></div>
+  </div>
+</section>
+
+<!-- 16. 투표 약속 -->
+<section class="slide" data-note="오늘 선거에서 지킬 약속이에요. 다 같이 소리 내어 읽어 봐도 좋아요. 특히 결과가 나온 뒤의 태도가 중요하다는 걸 강조해 주세요.">
+  <div class="kicker">오늘 우리가 지킬</div>
+  <h2>투표 <span class="hl">약속 6가지</span></h2>
+  <ul class="promise">
+    <li class="step"><span>👂</span>후보 연설은 끝까지 조용히 들어요.</li>
+    <li class="step"><span>👏</span>놀리거나 야유하지 않고 박수로 응원해요.</li>
+    <li class="step"><span>🧠</span>친한 사이·인기 말고 공약과 행동을 보고 골라요.</li>
+    <li class="step"><span>🤫</span>"누구 찍었어?" 묻지도, 조르지도 않아요.</li>
+    <li class="step"><span>✅</span>투표용지에 도장을 칸 안에 정확히 찍어요.</li>
+    <li class="step"><span>🎉</span>결과를 받아들이고, 뽑힌 친구는 응원·떨어진 친구는 위로해요.</li>
+  </ul>
+</section>
+
+<!-- 17. 마무리 -->
+<section class="slide" data-note="잠깐 눈을 감고 '나는 어떤 기준으로 뽑을까?' 세 가지를 떠올려 보게 해요. 공책이나 포스트잇에 적게 해도 좋아요. 그리고 선거가 끝나도 대표가 약속을 지키는지 지켜보는 것까지가 투표하는 사람의 몫이라고 알려 주세요.">
+  <div style="flex:1;display:flex;gap:60px;align-items:center">
+    <div style="flex:1">
+      <div class="kicker">마무리</div>
+      <h2 style="font-size:84px">나는 <span class="hl">어떤 기준</span>으로<br>뽑을까요?</h2>
+      <div class="box" style="margin-bottom:26px">
+        <p style="font-size:34px;line-height:2">1. ______________________<br>2. ______________________<br>3. ______________________</p>
+      </div>
+      <p class="lead step" style="font-size:34px">🗳️ 선거가 끝나도 끝이 아니에요.<br>뽑힌 대표가 <b class="r">약속을 지키는지 지켜보는 것</b>까지가 우리 몫!</p>
+    </div>
+    <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:30px">
+      <div class="stamp" style="width:240px;height:240px;font-size:150px;border-width:12px">卜</div>
+      <div class="jua" style="font-size:52px;line-height:1.3">내 한 표가<br>우리 학교를<br>바꿔요!</div>
+    </div>
+  </div>
+</section>
+
+<div class="note" id="note"></div>
+<div class="bar">
+  <span id="num">1 / 17</span>
+  <div class="prog"><i id="prog"></i></div>
+  <span>
+    <button id="bNote" title="N 키">🧑‍🏫 선생님 말</button>
+    <button id="bFull" title="F 키">⛶ 크게</button>
+    <button id="bPrev" title="← 키">◀</button>
+    <button id="bNext" title="→ 또는 스페이스">▶</button>
+  </span>
+</div>
+</div>
+
+<script>
+const slides=[...document.querySelectorAll('.slide')];
+let cur=0;
+function fit(){
+  const s=Math.min(innerWidth/1600,innerHeight/900);
+  document.getElementById('stage').style.transform=`translate(-50%,-50%) scale(${s})`;
+}
+function show(i){
+  cur=Math.max(0,Math.min(slides.length-1,i));
+  slides.forEach((s,k)=>s.classList.toggle('on',k===cur));
+  document.getElementById('num').textContent=`${cur+1} / ${slides.length}`;
+  document.getElementById('prog').style.width=((cur+1)/slides.length*100)+'%';
+  document.getElementById('note').textContent=slides[cur].dataset.note||'';
+  try{history.replaceState(null,'','#'+(cur+1))}catch(e){}
+}
+function next(){
+  const hidden=slides[cur].querySelector('.step:not(.shown)');
+  if(hidden){hidden.classList.add('shown');return}
+  if(cur<slides.length-1)show(cur+1);
+}
+function prev(){
+  if(cur>0)show(cur-1);
+}
+function full(){
+  if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();
+  else document.exitFullscreen?.();
+}
+document.querySelectorAll('.flip').forEach(c=>c.addEventListener('click',e=>{e.stopPropagation();c.classList.toggle('open')}));
+document.getElementById('bNext').onclick=next;
+document.getElementById('bPrev').onclick=prev;
+document.getElementById('bFull').onclick=full;
+document.getElementById('bNote').onclick=()=>document.body.classList.toggle('notes');
+addEventListener('keydown',e=>{
+  if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();next()}
+  else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev()}
+  else if(e.key==='f'||e.key==='F'||e.key==='ㄹ')full();
+  else if(e.key==='n'||e.key==='N'||e.key==='ㅜ')document.body.classList.toggle('notes');
+  else if(e.key==='Home')show(0);
+  else if(e.key==='End')show(slides.length-1);
+});
+addEventListener('resize',fit);
+fit();
+show((parseInt(location.hash.slice(1))||1)-1);
+</script>
+</body>
+</html>
