@@ -61,6 +61,11 @@
 <td align="center"><a href="https://berryst41.github.io/school/share/"><b>📂&nbsp;열&#8288;기</b></a></td>
 </tr>
 <tr>
+<td>🗳️ <a href="https://github.com/berryst41/school/tree/main/election"><b>내 한 표의 힘</b></a></td>
+<td>전교 대의원 선거 전에 TV에 띄우는 사전교육 슬라이드. 좋은 리더·공약 살펴보기·헌법이 정한 선거 4원칙을 퀴즈로 배워요</td>
+<td align="center"><a href="https://berryst41.github.io/school/election/"><b>🗳️&nbsp;열&#8288;기</b></a></td>
+</tr>
+<tr>
 <td>🐵💣 <a href="https://github.com/berryst41/school/tree/main/bomb-monkey"><b>폭탄원숭이</b></a></td>
 <td>3명이 협동해서 폭탄을 해체하는 장애이해교육 게임</td>
 <td align="center"><a href="https://berryst41.github.io/school/"><b>🎮&nbsp;하&#8288;기</b></a></td>
@@ -102,6 +107,9 @@ school/
 ├── index.html        🐵 폭탄원숭이 게임
 ├── bomb-monkey/
 │   └── README.md        폭탄원숭이 설명
+├── election/
+│   ├── index.html    🗳️ 내 한 표의 힘 (선거 사전교육 슬라이드)
+│   └── README.md        설명
 ├── manitto/
 │   ├── index.html    🎁 마니또 뽑기
 │   └── README.md        설명
