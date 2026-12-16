@@ -815,6 +815,13 @@ function applyUploadState(){
 function initTeacher(){
   $('teacherCard').hidden = false;
   const link = folderLink(F.id);
+  // 선생님 비밀번호로 들어온 폴더는 관리 링크·권한 빼기를 숨겨요. (링크에 비밀번호가 섞이지 않게)
+  if (teacherKey === loadAdmin()) {
+    $('keyBtn').hidden = true;
+    const rk = $('rekeyBtn').parentElement;
+    rk.previousElementSibling.hidden = true; rk.hidden = true; rk.nextElementSibling.hidden = true;
+    $('keyBtn').parentElement.nextElementSibling.textContent = '🔑 선생님 기기로 등록돼서 이 폴더를 관리할 수 있어요. 등록을 풀려면 첫 화면 맨 아래 "내 기기끼리 함께 관리하기"에서 풀어요.';
+  }
   $('fLink').textContent = link;
   drawQR($('qr'), link);
   rpc('qr_get_code', { p_id: F.id }).then(c => {
