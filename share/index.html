@@ -213,6 +213,8 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:30px}
       </div>
       <div id="adminOn" hidden>
         <div>✅ 이 기기는 <b>선생님 기기</b>로 등록됐어요. 모든 폴더가 위 "내 폴더 관리"에 나오고, 코드로 들어가도 선생님 화면으로 열려요.</div>
+        <div class="row" style="margin-top:8px;align-items:center">🔑 비밀번호 <b id="adminShow" style="letter-spacing:2px">••••••</b> <button class="btn ghost sm" id="adminEye">👁️ 보기</button></div>
+        <div class="hint">화면을 TV에 띄워 둘 때는 보지 마세요. 다른 기기를 등록할 때 이 비밀번호를 넣으면 돼요.</div>
         <div class="row" style="margin-top:8px"><button class="btn ghost sm" id="adminOffBtn">🚪 이 기기 등록 풀기</button></div>
       </div>
     </div>
@@ -616,7 +618,14 @@ function initHome(){
   $('codeIn').oninput = () => { $('codeIn').value = $('codeIn').value.replace(/\D/g, '').slice(0, 4); $('codeMsg').textContent = ''; };
   $('codeIn').onkeydown = e => { if (e.key === 'Enter') goCode(); };
   $('codeBtn').onclick = goCode;
-  const showAdmin = () => { const on = !!loadAdmin(); $('adminOff').hidden = on; $('adminOn').hidden = !on; };
+  let eyeOn = false;
+  const showAdmin = () => {
+    const pw = loadAdmin(), on = !!pw;
+    $('adminOff').hidden = on; $('adminOn').hidden = !on;
+    $('adminShow').textContent = eyeOn ? pw : '••••••';
+    $('adminEye').textContent = eyeOn ? '🙈 숨기기' : '👁️ 보기';
+  };
+  $('adminEye').onclick = () => { eyeOn = !eyeOn; showAdmin(); };
   showAdmin();
   const regAdmin = async () => {
     const pw = $('adminPw').value.trim();
