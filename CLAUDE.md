@@ -15,5 +15,6 @@
   - 📚 학급 운영 자료실 → `class/CLAUDE.md`
   - 🎨 협동화 메이커 → `coop-art/CLAUDE.md`
   - 🤖 쿨메신저 비서 → `cool-ai/CLAUDE.md`
+  - 📮 자료 공유 사이트 → `share/CLAUDE.md`
 - 그 도구를 고치면 그 폴더의 `CLAUDE.md`를 함께 고쳐요. 이 파일에는 모든 도구에 해당하는 규칙만 둬요.
 - 새 도구에 기억해 둘 게 많아지면 그 폴더에 `CLAUDE.md`를 새로 만들고 위 목록에 한 줄 더해요.
