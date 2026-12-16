@@ -636,9 +636,7 @@ function initHome(){
   $('adminBtn').onclick = regAdmin;
   $('adminPw').onkeydown = e => { if (e.key === 'Enter') regAdmin(); };
   $('adminOffBtn').onclick = () => {
-    if (!confirm('이 기기의 선생님 기기 등록을 풀까요?
-
-다른 기기에서 만든 폴더는 목록에서 빠져요. 이 기기에서 만든 폴더는 그대로 남아요.')) return;
+    if (!confirm('이 기기의 선생님 기기 등록을 풀까요?\n\n다른 기기에서 만든 폴더는 목록에서 빠져요. 이 기기에서 만든 폴더는 그대로 남아요.')) return;
     dropAdminFolders(loadAdmin()); saveAdmin('');
     showAdmin(); renderMine(); renderUsage();
   };
