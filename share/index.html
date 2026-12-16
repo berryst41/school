@@ -648,7 +648,7 @@ function initHome(){
       if (!info) forgetFolder(f.id);
       else if (info.title !== f.title) rememberFolder(f.id, info.title, f.key);
     } catch (e) {}
-  }))); }).then(() => { renderMine(); renderUsage(); });
+  })); }).then(() => { renderMine(); renderUsage(); });
   renderUsage();
 }
 
