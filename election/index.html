@@ -49,8 +49,8 @@ b.r{color:var(--red)} b.b{color:var(--blue)} b.g{color:var(--green)}
 .flip{cursor:pointer;position:relative;background:var(--card);border:4px solid var(--line);border-radius:24px;
   box-shadow:0 7px 0 var(--line);padding:22px 26px;display:flex;flex-direction:column;justify-content:center;transition:transform .1s}
 .flip:active{transform:translateY(4px);box-shadow:0 3px 0 var(--line)}
-.flip .q{font-size:32px;font-weight:700;line-height:1.4}
-.flip .a{display:none;margin-top:10px;font-size:26px;line-height:1.45;font-weight:500;color:var(--soft)}
+.flip .q{font-size:36px;font-weight:700;line-height:1.35}
+.flip .a{display:none;margin-top:10px;font-size:29px;line-height:1.4;font-weight:600;color:#3d4659}
 .flip .mark{position:absolute;right:16px;top:10px;font-family:"Jua";font-size:58px;display:none}
 .flip.open .a,.flip.open .mark{display:block}
 .flip.open.ok{background:var(--greensoft)} .flip.open.no{background:var(--redsoft)}
@@ -58,6 +58,7 @@ b.r{color:var(--red)} b.b{color:var(--blue)} b.g{color:var(--green)}
 .flip .tap{position:absolute;right:20px;bottom:12px;font-size:20px;color:#9aa2b3}
 .flip.open .tap{display:none}
 .flip .q{padding-right:78px}
+.dense h2{font-size:62px;margin-bottom:20px}.dense .grid{gap:20px}.dense .flip{padding:16px 22px}.dense .flip .q{font-size:32px}.dense .flip .a{font-size:27px;margin-top:6px}
 
 /* 기표 도장 */
 .stamp{width:150px;height:150px;border:9px solid var(--red);border-radius:50%;display:grid;place-items:center;
@@ -153,7 +154,7 @@ body.notes .note{display:block}
 </section>
 
 <!-- 4. 이런 이유로 뽑아도 될까 -->
-<section class="slide" data-note="카드를 하나씩 눌러 가며 아이들에게 먼저 ⭕❌를 물어본 뒤 정답을 열어요. 정답보다 '왜 그런지' 이야기 나누는 게 중요해요.">
+<section class="slide dense" data-note="카드를 하나씩 눌러 가며 아이들에게 먼저 ⭕❌를 물어본 뒤 정답을 열어요. 정답보다 '왜 그런지' 이야기 나누는 게 중요해요.">
   <div class="kicker">⭕ ❌ 퀴즈</div>
   <h2>이런 이유로 뽑아도 될까요?</h2>
   <div class="grid g4" style="grid-template-rows:1fr 1fr">
@@ -205,7 +206,7 @@ body.notes .note{display:block}
 </section>
 
 <!-- 8. 공약 감별 퀴즈 -->
-<section class="slide" data-note="세 가지 질문으로 공약을 감별해 봐요. 먼저 아이들 생각을 듣고 카드를 열어요.">
+<section class="slide dense" data-note="세 가지 질문으로 공약을 감별해 봐요. 먼저 아이들 생각을 듣고 카드를 열어요.">
   <div class="kicker">공약 감별사 퀴즈</div>
   <h2>좋은 공약일까요, 아닐까요?</h2>
   <div class="grid g3" style="grid-template-rows:1fr 1fr">

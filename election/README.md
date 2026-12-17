@@ -29,6 +29,7 @@
 
 | 날짜 | 바뀐 점 |
 |:---:|:---|
+| 2026-12-17 | 퀴즈 카드 글씨를 키웠어요. 정답을 모두 열어도 칸이 화면 아래로 넘치지 않게 4장·8장 칸 크기를 맞췄어요. 바로가기 주소: [⭕❌ 퀴즈](https://berryst41.github.io/school/election/#4) · [공약 퀴즈](https://berryst41.github.io/school/election/#8) · [4원칙 퀴즈](https://berryst41.github.io/school/election/#15) |
 | 2026-12-17 | 처음 올렸어요. 17장 슬라이드, 눌러서 여는 퀴즈 카드 3묶음, 장마다 선생님 말 예시가 있어요. |
 
 <br>
