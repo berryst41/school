@@ -32,7 +32,10 @@
 - 선생님 명령은 `controlChain`으로 차례대로 보냄(빨리 눌러도 순서 안 바뀜). 선생님 열쇠는 localStorage `sc_host`, 모둠은 `sc_team_<방번호>`.
 - 문제 1의 "첫 번째 카드"는 원본에 기준이 없어 "알파벳 순서로"를 덧붙임(전수 검사로 답 CEI 하나뿐 확인).
 
+- 게임 설명: 선생님용 슬라이드 `GUIDE` 배열(10장, `#guide` 전체 화면). 사용자 요청(2026-12-18) "맨 처음 규칙·진행 방식·점수 설명". 연습 카드판 `DEMO`는 실제 9문제와 다른 새 카드(답 DE) — 실제 문제를 미리 보여 주지 않으려고.
+
 ## 시험 방법
 - `claude-work/sc-test/db.test.mjs`: 서버 함수 28가지(잠긴 표, 중복 이름, 재입장, 잠금 10초, 동시 제출, 9문제 정답, 내보내기).
 - `claude-work/sc-test/e2e.test.mjs`: Playwright로 선생님(1920×1080)+모둠 3개(1366×768, 1280×800) 실제 대결, 스크롤 없음·오류 없음 확인, 화면 사진 저장.
-- 둘 다 `NODE_EXTRA_CA_CERTS=.certs/eprism-root.pem node sc-test/…` (claude-work 폴더에서).
+- `claude-work/sc-test/guide.test.mjs`: 설명 슬라이드 10장 넘기기·화면 안에 들어가는지(1920×1080, 1366×768)·키보드.
+- 모두 `NODE_EXTRA_CA_CERTS=.certs/eprism-root.pem node sc-test/…` (claude-work 폴더에서).

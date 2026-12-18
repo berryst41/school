@@ -141,9 +141,13 @@ body.host .explain{font-size:clamp(16px,2.1vh,24px)}
 .g-li{font-size:clamp(20px,3.3vh,38px);line-height:1.4;display:flex;gap:14px;align-items:flex-start;border-radius:8px}
 .g-li.on{outline:3px solid var(--gold2);outline-offset:8px}
 .g-num{flex:0 0 auto;width:1.5em;height:1.5em;border-radius:50%;background:var(--gold);color:#1a1405;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:.85em;margin-top:.1em}
-.g-board{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr));width:min(44vw,58vh);flex:0 0 auto}
+.g-board{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr));width:min(46vw,62vh);flex:0 0 auto}
 .g-board .c,.g-one .c{aspect-ratio:1.25/1;min-height:0}
 .g-one{width:min(30vw,40vh);flex:0 0 auto}
+.g-one .c .L,.g-board .c .L{font-size:min(17cqh,14cqw)}
+.g-one .c .cn,.g-board .c .cn{font-size:min(12cqh,10cqw)}
+.g-one .c .num,.g-board .c .num{font-size:min(42cqh,32cqw)}
+.g-one .c svg,.g-board .c svg{width:min(34cqh,26cqw);height:min(34cqh,26cqw)}
 .g-board .c.x{opacity:.2}
 .g-board .c.hi{box-shadow:0 0 0 4px var(--bg),0 0 0 9px var(--gold2)}
 .g-board .c.ans{box-shadow:0 0 0 4px var(--bg),0 0 0 9px var(--ok)}
@@ -154,10 +158,10 @@ body.host .explain{font-size:clamp(16px,2.1vh,24px)}
 .g-slots{display:flex;gap:12px;justify-content:center}
 .g-slots .slot{width:clamp(56px,9vh,90px);height:clamp(62px,10vh,100px);font-size:clamp(30px,5.5vh,56px)}
 .g-flow{display:flex;gap:1.4vw;align-items:stretch;justify-content:center;flex-wrap:wrap}
-.g-step{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:2.4vh 1.6vw;width:min(17vw,250px);display:flex;flex-direction:column;gap:1vh}
-.g-step .k{font-size:clamp(14px,2vh,22px);color:var(--muted);font-weight:700}
-.g-step .v{font-size:clamp(18px,2.9vh,32px);font-weight:900;color:var(--gold2)}
-.g-step .d{font-size:clamp(14px,2.1vh,22px);line-height:1.4}
+.g-step{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:2.6vh 1.6vw;width:min(21vw,340px);display:flex;flex-direction:column;gap:1vh}
+.g-step .k{font-size:clamp(14px,2.3vh,26px);color:var(--muted);font-weight:700}
+.g-step .v{font-size:clamp(20px,3.6vh,40px);font-weight:900;color:var(--gold2)}
+.g-step .d{font-size:clamp(15px,2.6vh,28px);line-height:1.4}
 
 @media (max-width:860px){
   #game{height:auto;min-height:100%}
