@@ -118,6 +118,47 @@ body.host ol.clues li::before{width:30px;height:30px;font-size:17px}
 body.host .rank li{font-size:clamp(16px,2vh,22px)}
 body.host .explain{font-size:clamp(16px,2.1vh,24px)}
 .subhead{margin-top:14px!important}
+
+/* 게임 설명 (선생님이 처음에 TV로 보여 주는 슬라이드) */
+#guide{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column}
+.g-top{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+.g-top .t{font-weight:900;color:var(--gold);font-size:22px}
+.g-page{font-weight:700;color:var(--muted);font-size:18px}
+.g-body{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:3vh 4vw;cursor:pointer;overflow:hidden}
+.g-foot{display:flex;align-items:center;gap:12px;padding:12px 20px;border-top:1px solid var(--line);background:var(--panel)}
+.g-foot button,.g-top button{padding:12px 22px;font-size:19px;background:var(--panel2);color:var(--text)}
+.g-foot .next{background:var(--gold);color:#1a1405}
+.g-dots{flex:1;display:flex;gap:8px;justify-content:center}
+.g-dots i{width:12px;height:12px;border-radius:50%;background:var(--line)}
+.g-dots i.on{background:var(--gold)}
+.g-slide{width:100%;max-width:1500px;display:flex;flex-direction:column;align-items:center;gap:3.4vh;text-align:center}
+.g-h{font-size:clamp(30px,5.6vh,62px);font-weight:900;color:var(--gold);margin:0;line-height:1.2}
+.g-p{font-size:clamp(20px,3.4vh,40px);margin:0;line-height:1.5}
+.g-p b,.g-li b{color:var(--gold2)}
+.g-small{font-size:clamp(16px,2.5vh,28px);color:var(--muted);margin:0}
+.g-row{display:flex;gap:4vw;align-items:center;justify-content:center;width:100%}
+.g-list{list-style:none;margin:0;padding:0;text-align:left;display:flex;flex-direction:column;gap:1.8vh}
+.g-li{font-size:clamp(20px,3.3vh,38px);line-height:1.4;display:flex;gap:14px;align-items:flex-start;border-radius:8px}
+.g-li.on{outline:3px solid var(--gold2);outline-offset:8px}
+.g-num{flex:0 0 auto;width:1.5em;height:1.5em;border-radius:50%;background:var(--gold);color:#1a1405;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:.85em;margin-top:.1em}
+.g-board{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr));width:min(44vw,58vh);flex:0 0 auto}
+.g-board .c,.g-one .c{aspect-ratio:1.25/1;min-height:0}
+.g-one{width:min(30vw,40vh);flex:0 0 auto}
+.g-board .c.x{opacity:.2}
+.g-board .c.hi{box-shadow:0 0 0 4px var(--bg),0 0 0 9px var(--gold2)}
+.g-board .c.ans{box-shadow:0 0 0 4px var(--bg),0 0 0 9px var(--ok)}
+.g-table{border-collapse:collapse;font-size:clamp(20px,3.3vh,38px)}
+.g-table td{padding:1.1vh 2.4vw;border-bottom:1px solid var(--line);text-align:left}
+.g-table td:last-child{text-align:right;font-weight:900;color:var(--gold2)}
+.g-table tr.bad td:last-child{color:var(--bad)}
+.g-slots{display:flex;gap:12px;justify-content:center}
+.g-slots .slot{width:clamp(56px,9vh,90px);height:clamp(62px,10vh,100px);font-size:clamp(30px,5.5vh,56px)}
+.g-flow{display:flex;gap:1.4vw;align-items:stretch;justify-content:center;flex-wrap:wrap}
+.g-step{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:2.4vh 1.6vw;width:min(17vw,250px);display:flex;flex-direction:column;gap:1vh}
+.g-step .k{font-size:clamp(14px,2vh,22px);color:var(--muted);font-weight:700}
+.g-step .v{font-size:clamp(18px,2.9vh,32px);font-weight:900;color:var(--gold2)}
+.g-step .d{font-size:clamp(14px,2.1vh,22px);line-height:1.4}
+
 @media (max-width:860px){
   #game{height:auto;min-height:100%}
   .main{grid-template-columns:1fr}
@@ -165,6 +206,7 @@ body.host .explain{font-size:clamp(16px,2.1vh,24px)}
   <div class="ctrl hide" id="hostBar" style="padding:10px 16px 0;align-items:center">
     <div class="qbtns" id="qBtns"></div>
     <span class="spacer"></span>
+    <button id="cGuide">게임 설명</button>
     <button id="cStart">문제 시작</button>
     <button id="cReveal">정답 공개</button>
     <button id="cNext">다음 문제</button>
@@ -208,6 +250,12 @@ body.host .explain{font-size:clamp(16px,2.1vh,24px)}
       </div>
     </div>
   </div>
+</section>
+
+<section id="guide" class="hide" aria-label="게임 설명">
+  <div class="g-top"><span class="t">게임 설명</span><span class="spacer"></span><span class="g-page" id="gPage"></span><button id="gClose">닫기</button></div>
+  <div class="g-body" id="gBody"></div>
+  <div class="g-foot"><button id="gPrev">이전</button><div class="g-dots" id="gDots"></div><button class="next" id="gNext">다음</button></div>
 </section>
 
 <script>
@@ -484,7 +532,8 @@ function renderWait(s) {
     html = `<div class="huge">문제 ${s.q} 준비</div>
             <p class="join">크롬북에서 <b style="font-size:22px">${esc(location.host + location.pathname.replace(/index\.html$/, ''))}</b></p>
             <p class="join">방 번호 <b style="font-size:72px">${S.code}</b></p>
-            <p>모둠이 다 들어오면 <b style="color:var(--gold2)">문제 시작</b>을 누르세요.</p>`;
+            <p>모둠이 다 들어오면 <b style="color:var(--gold2)">문제 시작</b>을 누르세요.</p>
+            <button class="big" id="btnGuideBig" style="width:auto;padding:14px 30px">아이들에게 게임 설명 보여 주기</button>`;
   } else {
     html = `<div class="huge">문제 ${s.q} 준비 중</div><p>선생님이 문제를 시작하면 카드판이 나타나요.</p>`;
   }
@@ -524,6 +573,92 @@ setInterval(() => {
   $('timer').textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
   if (S.mode === 'team' && s.me && s.me.locked_until) renderAnswer(s);
 }, 500);
+
+// ---- 게임 설명 슬라이드 (처음에 규칙·진행 방식·피스를 설명) ----
+// 연습 카드판은 실제 9문제와 다른 새 카드예요: A1 빨강 원, B2 파랑 세모, C3 빨강 네모, D4 노랑 원, E5 파랑 원, F6 노랑 세모
+const DEMO = parseCards('RO BT RS YO BO YT');
+const demoBoard = (mark = {}) => `<div class="g-board">${DEMO.map(c => cardHtml(c, mark[c.L] || '')).join('')}</div>`;
+const li = (n, t, on) => `<li class="g-li${on ? ' on' : ''}"><span class="g-num">${n}</span><span>${t}</span></li>`;
+const demoClues = on => `<ol class="g-list">${li(1, '카드 <b>두 장</b>에 적힌 숫자의 합은 <b>9</b>', on === 1)}${li(2, '두 카드의 <b>도형이 같다</b>', on === 2)}</ol>`;
+const GUIDE = [
+  () => `<div class="g-slide">
+      <div class="eyebrow" style="font-size:clamp(16px,2.4vh,24px)">SECRET CODE</div>
+      <h1 class="g-h" style="font-size:clamp(56px,11vh,120px)">비밀코드 대결</h1>
+      <p class="g-p">카드 속 단서로 <b>알파벳 코드</b>를 추리하라!</p>
+      <p class="g-small">모둠끼리 힘을 모아 비밀코드를 가장 먼저 풀고, 피스를 가장 많이 모은 모둠이 우승해요.</p></div>`,
+  () => `<div class="g-slide"><h2 class="g-h">게임 진행 방식</h2>
+      <div class="g-flow">
+        <div class="g-step"><span class="k">1단계</span><span class="v">문제 시작</span><span class="d">선생님이 시작하면 모든 크롬북에 카드판과 조건이 나와요.</span></div>
+        <div class="g-step"><span class="k">2단계</span><span class="v">모둠 추리</span><span class="d">조건을 모두 만족하는 카드를 모둠이 함께 찾아요.</span></div>
+        <div class="g-step"><span class="k">3단계</span><span class="v">제출</span><span class="d">카드를 골라 제출하면 바로 정답인지 알려 줘요.</span></div>
+        <div class="g-step"><span class="k">4단계</span><span class="v">정답 공개</span><span class="d">정답과 풀이를 함께 보고 다음 문제로 가요.</span></div>
+      </div>
+      <p class="g-p">문제는 모두 <b>9개</b>! 카드판은 12장, 16장, 20장으로 점점 커져요.</p></div>`,
+  () => `<div class="g-slide"><h2 class="g-h">카드 읽는 법</h2>
+      <div class="g-row"><div class="g-one">${cardHtml({ L: 'G', num: 7, color: 'R', shape: 'O' })}</div>
+      <ul class="g-list">${li(1, '왼쪽 위 <b>알파벳</b> = 카드 이름')}${li(2, '큰 글씨 <b>숫자</b>')}${li(3, '카드의 <b>색</b> (오른쪽 위에 색 이름)')}${li(4, '오른쪽 아래 <b>도형</b> (원, 세모, 네모)')}</ul></div>
+      <p class="g-small">카드 한 장에 단서가 네 가지 들어 있어요.</p></div>`,
+  () => `<div class="g-slide"><h2 class="g-h">도형 개수 세기</h2>
+      <div class="g-row">${demoBoard()}
+      <ul class="g-list">${li(1, '원 <b>3장</b> (A, D, E)')}${li(2, '세모 <b>2장</b> (B, F)')}${li(3, '네모 <b>1장</b> (C)')}</ul></div>
+      <p class="g-p">이 카드판에서 <b>가장 많은 도형</b>은 원, <b>둘째로 많은 도형</b>은 세모예요.</p></div>`,
+  () => `<div class="g-slide"><h2 class="g-h">연습 문제</h2>
+      <div class="g-row">${demoBoard()}${demoClues(0)}</div>
+      <p class="g-p">두 조건을 모두 만족하는 <b>두 자리 코드</b>는?</p></div>`,
+  () => `<div class="g-slide"><h2 class="g-h">조건 1로 후보 찾기</h2>
+      <div class="g-row">${demoBoard({ C: 'hi', F: 'hi', D: 'hi', E: 'hi', A: 'x', B: 'x' })}${demoClues(1)}</div>
+      <p class="g-p">합이 9인 짝은 <b>C+F</b> (3+6) 와 <b>D+E</b> (4+5) 두 가지예요.</p></div>`,
+  () => `<div class="g-slide"><h2 class="g-h">조건 2로 하나만 남기기</h2>
+      <div class="g-row">${demoBoard({ D: 'ans', E: 'ans', A: 'x', B: 'x', C: 'x', F: 'x' })}${demoClues(2)}</div>
+      <p class="g-p">C는 네모, F는 세모라서 탈락! D와 E는 둘 다 원이에요. 정답은 <b>DE</b></p></div>`,
+  () => `<div class="g-slide"><h2 class="g-h">크롬북에서 답 내기</h2>
+      <div class="g-row"><ul class="g-list">
+        ${li(1, '선생님이 알려 준 주소를 열고 <b>방 번호</b>와 <b>모둠 이름</b> 쓰기')}
+        ${li(2, '답이라고 생각하는 <b>카드를 눌러</b> 고르기')}
+        ${li(3, '잘못 골랐으면 그 카드를 <b>한 번 더 누르면</b> 빠져요')}
+        ${li(4, '알파벳은 <b>저절로 알파벳 순서</b>로 들어가요')}
+        ${li(5, '다 고르면 <b>제출</b>!')}</ul>
+      <div><div class="g-slots"><div class="slot">D</div><div class="slot">E</div></div>
+        <div class="submit" style="margin-top:16px;padding:14px;font-size:22px;border-radius:12px;font-weight:700">제출</div></div></div></div>`,
+  () => `<div class="g-slide"><h2 class="g-h">피스(점수) 규칙</h2>
+      <table class="g-table">
+        <tr><td>1등으로 맞히면</td><td>+5 피스</td></tr>
+        <tr><td>2등으로 맞히면</td><td>+4 피스</td></tr>
+        <tr><td>3등으로 맞히면</td><td>+3 피스</td></tr>
+        <tr><td>그 뒤에 맞히면</td><td>+2 피스</td></tr>
+        <tr class="bad"><td>틀리면 (10초 동안 다시 못 내요)</td><td>-1 피스</td></tr></table>
+      <p class="g-p">빨리 내는 것도 중요하지만, <b>막 찍으면 피스가 줄어요!</b></p></div>`,
+  () => `<div class="g-slide"><h2 class="g-h">우리의 약속</h2>
+      <ul class="g-list">
+        ${li(1, '모둠 친구들과 <b>작은 목소리로</b> 상의해요.')}
+        ${li(2, '다른 모둠 화면은 <b>보지 않아요.</b>')}
+        ${li(3, '틀려도 괜찮아요. <b>10초</b> 기다렸다가 다시 도전!')}
+        ${li(4, '정답 공개 때 <b>풀이</b>를 함께 확인해요.')}</ul>
+      <p class="g-p" style="color:var(--gold);font-weight:900;font-size:clamp(28px,5vh,54px)">준비됐나요? 비밀코드 대결 시작!</p></div>`,
+];
+let gIdx = 0;
+function showGuide(i) {
+  gIdx = Math.max(0, Math.min(GUIDE.length - 1, i));
+  $('gBody').innerHTML = GUIDE[gIdx]();
+  $('gPage').textContent = `${gIdx + 1} / ${GUIDE.length}`;
+  $('gDots').innerHTML = GUIDE.map((_, k) => `<i class="${k === gIdx ? 'on' : ''}"></i>`).join('');
+  $('gPrev').disabled = gIdx === 0;
+  $('gNext').textContent = gIdx === GUIDE.length - 1 ? '설명 끝' : '다음';
+}
+function openGuide() { $('guide').classList.remove('hide'); showGuide(0); }
+function closeGuide() { $('guide').classList.add('hide'); }
+$('cGuide').onclick = openGuide;
+$('waitBox').addEventListener('click', e => { if (e.target.id === 'btnGuideBig') openGuide(); });
+$('gClose').onclick = closeGuide;
+$('gPrev').onclick = () => showGuide(gIdx - 1);
+$('gNext').onclick = () => gIdx === GUIDE.length - 1 ? closeGuide() : showGuide(gIdx + 1);
+$('gBody').onclick = () => $('gNext').click();
+document.addEventListener('keydown', e => {
+  if ($('guide').classList.contains('hide')) return;
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown' || e.key === 'Enter') { e.preventDefault(); $('gNext').click(); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); showGuide(gIdx - 1); }
+  else if (e.key === 'Escape') closeGuide();
+});
 
 window.__sc = S; // 시험용
 </script>
