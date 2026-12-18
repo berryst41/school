@@ -25,3 +25,14 @@
 - 판2(16장): RO GT BS YO GO RT YO BS BT YO RS GO YT BT GO RS
 - 판3(20장): YO GS GT BT GO BO GS GT BO RT YO YT RS RT YS BO YO RT RS BO
 - 정답: 1 CEI, 2 DEFK, 3 CDEK, 4 CGI, 5 CFHK, 6 EGKM, 7 GHKM, 8 DFST, 9 JKLMS
+
+## 파일·구조
+- `index.html` 한 파일(빌드 없음): 첫 화면(모둠 참여/선생님 방 만들기) → 게임 화면(모둠·선생님 겸용, `body.host`면 선생님). 2초마다 `sc_state`.
+- Supabase 표: `sc_boards`, `sc_puzzles`, `sc_rooms`(phase: ready/play/reveal/end), `sc_teams`(token으로 재입장), `sc_solves`. 함수: `sc_create_room`, `sc_join`, `sc_state`, `sc_submit`(방 줄 잠금으로 등수 겹침 방지), `sc_control`(start/reveal/goto/end/kick). 마이그레이션 이름 `sc_secret_code_game`.
+- 선생님 명령은 `controlChain`으로 차례대로 보냄(빨리 눌러도 순서 안 바뀜). 선생님 열쇠는 localStorage `sc_host`, 모둠은 `sc_team_<방번호>`.
+- 문제 1의 "첫 번째 카드"는 원본에 기준이 없어 "알파벳 순서로"를 덧붙임(전수 검사로 답 CEI 하나뿐 확인).
+
+## 시험 방법
+- `claude-work/sc-test/db.test.mjs`: 서버 함수 28가지(잠긴 표, 중복 이름, 재입장, 잠금 10초, 동시 제출, 9문제 정답, 내보내기).
+- `claude-work/sc-test/e2e.test.mjs`: Playwright로 선생님(1920×1080)+모둠 3개(1366×768, 1280×800) 실제 대결, 스크롤 없음·오류 없음 확인, 화면 사진 저장.
+- 둘 다 `NODE_EXTRA_CA_CERTS=.certs/eprism-root.pem node sc-test/…` (claude-work 폴더에서).

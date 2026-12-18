@@ -90,6 +90,11 @@
 <td>경찰·시민·악당·의사 역할을 아이들에게 한 명씩 몰래 보여 주고, 다 나누면 놀이 타이머가 나와요</td>
 <td align="center"><a href="https://berryst41.github.io/school/police-villain/"><b>👮&nbsp;열&#8288;기</b></a></td>
 </tr>
+<tr>
+<td>🔐 <a href="https://github.com/berryst41/school/tree/main/secret-code"><b>비밀코드 대결</b></a></td>
+<td>카드 단서로 알파벳 코드를 추리하는 데블스 플랜식 모둠 대결, 크롬북으로만 하고 TV에 실시간 순위가 나와요</td>
+<td align="center"><a href="https://berryst41.github.io/school/secret-code/"><b>🔐&nbsp;열&#8288;기</b></a></td>
+</tr>
 </table>
 
 > [!TIP]
@@ -121,6 +126,9 @@ school/
 │   └── README.md        설명
 ├── police-villain/
 │   ├── index.html    👮 경찰과 악당 역할 뽑기
+│   └── README.md        설명
+├── secret-code/
+│   ├── index.html    🔐 비밀코드 대결
 │   └── README.md        설명
 ├── share/
 │   ├── index.html    📮 자료 공유 사이트

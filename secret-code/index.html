@@ -45,16 +45,17 @@ input{font-family:inherit}
 .net{color:var(--bad);font-weight:700}
 .main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(320px,1fr);gap:16px;padding:14px 16px}
 .left,.right{min-height:0;display:flex;flex-direction:column;gap:12px}
+.right{overflow-y:auto}
 
 /* 카드판 */
 .board{flex:1;min-height:0;display:grid;gap:10px;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}
-.c{position:relative;border-radius:14px;display:flex;align-items:flex-end;justify-content:space-between;padding:8% 9%;
+.c{position:relative;border-radius:14px;display:flex;align-items:flex-end;justify-content:space-between;gap:6%;padding:8% 9%;
    color:#fff;user-select:none;transition:transform .08s, box-shadow .08s, opacity .2s;container-type:size;min-height:64px}
 .c.R{background:var(--R)} .c.B{background:var(--B)} .c.G{background:var(--G)} .c.Y{background:var(--Y);color:#141414}
-.c .L{position:absolute;left:9%;top:7%;font-weight:900;font-size:clamp(13px,17cqh,26px)}
-.c .cn{position:absolute;right:8%;top:7%;font-size:clamp(11px,12cqh,16px);font-weight:700;opacity:.92}
-.c .num{font-weight:900;font-size:clamp(22px,40cqh,56px);line-height:1}
-.c svg{width:clamp(22px,34cqh,52px);height:clamp(22px,34cqh,52px);flex:0 0 auto}
+.c .L{position:absolute;left:9%;top:7%;font-weight:900;font-size:clamp(13px,min(17cqh,14cqw),26px)}
+.c .cn{position:absolute;right:8%;top:7%;font-size:clamp(11px,min(12cqh,11cqw),16px);font-weight:700;opacity:.92}
+.c .num{font-weight:900;font-size:clamp(20px,min(40cqh,32cqw),56px);line-height:1;letter-spacing:-.02em}
+.c svg{width:clamp(18px,min(32cqh,26cqw),52px);height:clamp(18px,min(32cqh,26cqw),52px);flex:0 0 auto}
 .c.pick{cursor:pointer}
 .c.pick:hover{transform:translateY(-2px)}
 .c.sel{box-shadow:0 0 0 4px var(--bg),0 0 0 8px var(--gold2);transform:translateY(-3px)}
@@ -111,6 +112,12 @@ ol.clues li::before{content:counter(k);position:absolute;left:0;top:7px;width:26
 .explain{font-size:17px;line-height:1.6;margin:0;padding-left:0;list-style:none}
 .explain li{padding:3px 0}
 
+body.host .ask{font-size:clamp(18px,2.4vh,28px)}
+body.host ol.clues li{font-size:clamp(17px,2.7vh,32px);padding-left:44px}
+body.host ol.clues li::before{width:30px;height:30px;font-size:17px}
+body.host .rank li{font-size:clamp(16px,2vh,22px)}
+body.host .explain{font-size:clamp(16px,2.1vh,24px)}
+.subhead{margin-top:14px!important}
 @media (max-width:860px){
   #game{height:auto;min-height:100%}
   .main{grid-template-columns:1fr}
@@ -187,6 +194,8 @@ ol.clues li::before{content:counter(k);position:absolute;left:0;top:7px;width:26
       <div class="panel" id="solvedPanel" style="flex:1;min-height:0;display:flex;flex-direction:column">
         <h3 id="solvedTitle">맞힌 모둠</h3>
         <ol class="rank solved" id="solved"></ol>
+        <h3 class="subhead hide" id="rankPlayTitle">전체 순위 (피스)</h3>
+        <ol class="rank hide" id="rankPlay"></ol>
       </div>
     </div>
   </div>
@@ -289,6 +298,8 @@ $('btnResume').onclick = () => { const h = store.get('sc_host'); if (h) startGam
 // 같은 기기에서 새로고침하면 모둠으로 자동 재입장
 (function autoRejoin() {
   const code = $('inRoom').value;
+  const h = store.get('sc_host');
+  if (params.get('host') && h && h.code === code) { startGame('host', h.code, null, h.key); return; }
   const saved = code && store.get('sc_team_' + code);
   if (saved) { $('inName').value = saved.name; $('btnJoin').click(); }
 })();
@@ -302,6 +313,9 @@ function startGame(mode, code, token, key, name) {
   $('answerPanel').classList.toggle('hide', isHost);
   $('myScore').classList.toggle('hide', isHost);
   $('joinInfo').classList.toggle('hide', !isHost);
+  document.body.classList.toggle('host', isHost);
+  $('rankPlayTitle').classList.toggle('hide', !isHost);
+  $('rankPlay').classList.toggle('hide', !isHost);
   $('who').innerHTML = isHost ? '선생님 화면' : `모둠 <b>${esc(name)}</b>`;
   if (isHost) {
     $('joinInfo').innerHTML = `${esc(location.host + location.pathname.replace(/index\.html$/, ''))} &nbsp;방 번호 <b>${code}</b>`;
@@ -345,7 +359,7 @@ function render(s) {
 
   if (isHost) {
     $('qBtns').querySelectorAll('button').forEach(b => b.classList.toggle('cur', +b.dataset.q === s.q));
-    $('cStart').disabled = s.phase === 'play';
+    $('cStart').disabled = s.phase !== 'ready';
     $('cStart').classList.toggle('on', s.phase === 'ready');
     $('cReveal').disabled = s.phase !== 'play';
     $('cReveal').classList.toggle('on', s.phase === 'play');
@@ -367,12 +381,17 @@ function render(s) {
   if (!isHost) renderAnswer(s);
   const reveal = s.phase === 'reveal';
   $('explainPanel').classList.toggle('hide', !reveal);
+  $('solvedPanel').classList.toggle('hide', reveal && !isHost);
+  $('solved').classList.toggle('hide', reveal);
+  $('solvedTitle').classList.toggle('hide', reveal);
+  $('rankPlayTitle').classList.toggle('subhead', !reveal);
   if (reveal) renderExplain(s);
 
   $('solvedTitle').textContent = isHost ? `맞힌 모둠 (${s.solves.length} / ${s.teams.length})` : '맞힌 모둠';
   $('solved').innerHTML = s.solves.length
     ? s.solves.map(x => `<li><span class="no">${x.rank}</span><span class="nm">${esc(x.name)}</span><span class="pt">+${x.points}</span></li>`).join('')
     : `<li><span class="nm" style="color:var(--muted);font-weight:400">아직 없어요</span></li>`;
+  if (isHost) $('rankPlay').innerHTML = s.teams.map((t, i) => `<li><span class="no">${i + 1}</span><span class="nm">${esc(t.name)}</span><span class="sc">${t.score}</span></li>`).join('');
 }
 
 function renderBoard(s) {
@@ -411,7 +430,7 @@ function renderAnswer(s) {
   $('btnSubmit').disabled = !open || letters.length !== s.n || lockLeft > 0 || S.busy;
   $('btnClear').disabled = !open || letters.length === 0;
   $('slots').parentElement.querySelector('.btns').classList.toggle('hide', !open);
-  $('slots').classList.toggle('hide', solved && s.phase !== 'reveal');
+  $('slots').classList.toggle('hide', solved || s.phase === 'reveal');
 
   let m = S.msg;
   if (solved) m = { cls: 'ok', text: `정답! ${s.me.rank}등 · 피스 +${s.me.points}` };
