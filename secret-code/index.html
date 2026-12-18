@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>비밀코드 대결</title>
+<style>
+:root{
+  --bg:#0d1017; --panel:#171c27; --panel2:#1f2635; --line:#2c3547; --text:#f3f1ea; --muted:#a9b0bf;
+  --gold:#e8b931; --gold2:#ffd866; --ok:#3fbf73; --bad:#ef5b5b;
+  --R:#d64545; --B:#2f6fd6; --Y:#f2c230; --G:#2e9a57;
+  --font:"Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;word-break:keep-all}
+button{font-family:inherit;cursor:pointer;border:0;border-radius:12px;font-weight:700}
+button:disabled{opacity:.4;cursor:not-allowed}
+input{font-family:inherit}
+.hide{display:none!important}
+
+/* 첫 화면 */
+#home{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+.homebox{width:min(460px,100%);text-align:center}
+.eyebrow{color:var(--gold);letter-spacing:.2em;font-weight:700;font-size:14px}
+.title{font-size:clamp(48px,9vw,76px);font-weight:900;color:var(--gold);margin:6px 0 4px;line-height:1.1}
+.sub{color:var(--muted);margin:0 0 28px}
+.card-in{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;text-align:left;margin-bottom:14px}
+.card-in h2{margin:0 0 14px;font-size:20px}
+.card-in label{display:block;color:var(--muted);font-size:14px;margin:10px 0 6px}
+.card-in input{width:100%;font-size:22px;padding:12px 14px;border-radius:10px;border:2px solid var(--line);background:#0b0e14;color:var(--text)}
+.card-in input:focus{outline:none;border-color:var(--gold)}
+.big{width:100%;margin-top:16px;padding:14px;font-size:20px;background:var(--gold);color:#1a1405}
+.ghost{background:var(--panel2);color:var(--text)}
+.err{color:var(--bad);min-height:1.4em;margin:10px 0 0;font-weight:700}
+
+/* 게임 화면 */
+#game{height:100%;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:14px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line);flex:0 0 auto;flex-wrap:wrap}
+.qlabel{font-size:22px;font-weight:900;color:var(--gold)}
+.pill{background:var(--panel2);border-radius:999px;padding:6px 14px;font-weight:700;font-size:16px;white-space:nowrap}
+.pill b{color:var(--gold2)}
+.spacer{flex:1}
+.timer{font-size:22px;font-weight:900;min-width:70px;text-align:right}
+.net{color:var(--bad);font-weight:700}
+.main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(320px,1fr);gap:16px;padding:14px 16px}
+.left,.right{min-height:0;display:flex;flex-direction:column;gap:12px}
+
+/* 카드판 */
+.board{flex:1;min-height:0;display:grid;gap:10px;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}
+.c{position:relative;border-radius:14px;display:flex;align-items:flex-end;justify-content:space-between;padding:8% 9%;
+   color:#fff;user-select:none;transition:transform .08s, box-shadow .08s, opacity .2s;container-type:size;min-height:64px}
+.c.R{background:var(--R)} .c.B{background:var(--B)} .c.G{background:var(--G)} .c.Y{background:var(--Y);color:#141414}
+.c .L{position:absolute;left:9%;top:7%;font-weight:900;font-size:clamp(13px,17cqh,26px)}
+.c .cn{position:absolute;right:8%;top:7%;font-size:clamp(11px,12cqh,16px);font-weight:700;opacity:.92}
+.c .num{font-weight:900;font-size:clamp(22px,40cqh,56px);line-height:1}
+.c svg{width:clamp(22px,34cqh,52px);height:clamp(22px,34cqh,52px);flex:0 0 auto}
+.c.pick{cursor:pointer}
+.c.pick:hover{transform:translateY(-2px)}
+.c.sel{box-shadow:0 0 0 4px var(--bg),0 0 0 8px var(--gold2);transform:translateY(-3px)}
+.c.dim{opacity:.25}
+.c.ans{box-shadow:0 0 0 4px var(--bg),0 0 0 8px var(--ok)}
+
+/* 조건 */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.panel h3{margin:0 0 8px;font-size:15px;color:var(--muted);font-weight:700}
+.ask{font-size:18px;line-height:1.45;margin:0 0 4px}
+.ask b{color:var(--gold2)}
+ol.clues{margin:0;padding:0;list-style:none;counter-reset:k}
+ol.clues li{counter-increment:k;position:relative;padding:7px 0 7px 38px;font-size:clamp(15px,2.1vh,20px);line-height:1.45;border-top:1px solid var(--line)}
+ol.clues li:first-child{border-top:0}
+ol.clues li::before{content:counter(k);position:absolute;left:0;top:7px;width:26px;height:26px;border-radius:50%;background:var(--gold);color:#1a1405;font-weight:900;font-size:15px;display:flex;align-items:center;justify-content:center}
+
+/* 답 칸 */
+.slots{display:flex;gap:10px;justify-content:center;margin:4px 0 12px}
+.slot{width:62px;height:70px;border-radius:12px;border:3px solid var(--gold);background:#0b0e14;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;color:var(--gold2)}
+.slot.empty{border-style:dashed;border-color:#5b6476}
+.btns{display:flex;gap:10px}
+.btns button{flex:1;padding:14px;font-size:20px}
+.submit{background:var(--gold);color:#1a1405}
+.msg{border-radius:12px;padding:12px 14px;font-size:19px;font-weight:800;text-align:center;margin-top:10px}
+.msg.ok{background:rgba(63,191,115,.18);color:#7fe0a5;border:2px solid var(--ok)}
+.msg.bad{background:rgba(239,91,91,.15);color:#ff9b9b;border:2px solid var(--bad)}
+.msg.info{background:var(--panel2);color:var(--text)}
+
+/* 순위 */
+.rank{margin:0;padding:0;list-style:none;overflow:auto;min-height:0}
+.rank li{display:flex;align-items:center;gap:10px;padding:7px 4px;border-top:1px solid var(--line);font-size:17px}
+.rank li:first-child{border-top:0}
+.rank .no{width:28px;height:28px;border-radius:50%;background:var(--panel2);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;flex:0 0 auto}
+.rank li:nth-child(1) .no{background:var(--gold);color:#1a1405}
+.rank .nm{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .sc{font-weight:900;color:var(--gold2)}
+.rank .me{background:rgba(232,185,49,.10);border-radius:8px}
+.kick{background:transparent;color:var(--muted);font-size:13px;padding:4px 8px;border:1px solid var(--line);border-radius:8px}
+.solved li .pt{color:#7fe0a5;font-weight:900}
+
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:20px}
+.center .huge{font-size:clamp(28px,5vw,52px);font-weight:900;color:var(--gold)}
+.center p{color:var(--muted);font-size:20px;margin:0}
+
+/* 선생님 */
+.ctrl{display:flex;gap:8px;flex-wrap:wrap}
+.ctrl button{padding:10px 16px;font-size:17px;background:var(--panel2);color:var(--text)}
+.ctrl button.on{background:var(--gold);color:#1a1405}
+.qbtns{display:flex;gap:6px;flex-wrap:wrap}
+.qbtns button{width:42px;height:42px;font-size:17px;background:var(--panel2);color:var(--text)}
+.qbtns button.cur{background:var(--gold);color:#1a1405}
+.join{font-size:18px}
+.join b{font-size:30px;color:var(--gold2);letter-spacing:.08em}
+.explain{font-size:17px;line-height:1.6;margin:0;padding-left:0;list-style:none}
+.explain li{padding:3px 0}
+
+@media (max-width:860px){
+  #game{height:auto;min-height:100%}
+  .main{grid-template-columns:1fr}
+  .board{min-height:56vh}
+}
+</style>
+</head>
+<body>
+
+<section id="home">
+  <div class="homebox">
+    <div class="eyebrow">SECRET CODE</div>
+    <div class="title">비밀코드</div>
+    <p class="sub">카드 속 단서로 알파벳 코드를 추리하라</p>
+
+    <div class="card-in" id="joinBox">
+      <h2>모둠으로 참여하기</h2>
+      <label for="inRoom">방 번호 (선생님 화면에 있어요)</label>
+      <input id="inRoom" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000">
+      <label for="inName">모둠 이름</label>
+      <input id="inName" maxlength="12" autocomplete="off" placeholder="예: 1모둠">
+      <button class="big" id="btnJoin">들어가기</button>
+      <div class="err" id="joinErr"></div>
+    </div>
+
+    <div class="card-in">
+      <h2>선생님</h2>
+      <button class="big ghost" id="btnCreate">새 방 만들기</button>
+      <button class="big ghost hide" id="btnResume"></button>
+      <div class="err" id="hostErr"></div>
+    </div>
+  </div>
+</section>
+
+<section id="game" class="hide">
+  <div class="top">
+    <span class="qlabel" id="qLabel"></span>
+    <span class="pill" id="who"></span>
+    <span class="pill hide" id="myScore"></span>
+    <span class="net hide" id="net">연결을 다시 하는 중…</span>
+    <span class="spacer"></span>
+    <span class="join hide" id="joinInfo"></span>
+    <span class="timer" id="timer"></span>
+  </div>
+  <div class="ctrl hide" id="hostBar" style="padding:10px 16px 0;align-items:center">
+    <div class="qbtns" id="qBtns"></div>
+    <span class="spacer"></span>
+    <button id="cStart">문제 시작</button>
+    <button id="cReveal">정답 공개</button>
+    <button id="cNext">다음 문제</button>
+    <button id="cEnd">끝내기</button>
+  </div>
+  <div class="main" id="mainPlay">
+    <div class="left">
+      <div class="board" id="board"></div>
+    </div>
+    <div class="right">
+      <div class="panel" id="cluePanel">
+        <p class="ask" id="ask"></p>
+        <ol class="clues" id="clues"></ol>
+      </div>
+      <div class="panel" id="answerPanel">
+        <div class="slots" id="slots"></div>
+        <div class="btns">
+          <button class="ghost" id="btnClear">다시 고르기</button>
+          <button class="submit" id="btnSubmit">제출</button>
+        </div>
+        <div class="msg hide" id="msg"></div>
+      </div>
+      <div class="panel hide" id="explainPanel">
+        <h3>정답 풀이</h3>
+        <ul class="explain" id="explain"></ul>
+      </div>
+      <div class="panel" id="solvedPanel" style="flex:1;min-height:0;display:flex;flex-direction:column">
+        <h3 id="solvedTitle">맞힌 모둠</h3>
+        <ol class="rank solved" id="solved"></ol>
+      </div>
+    </div>
+  </div>
+  <div class="main hide" id="mainWait" style="grid-template-columns:minmax(0,1.25fr) minmax(320px,1fr)">
+    <div class="center" id="waitBox"></div>
+    <div class="right">
+      <div class="panel" style="flex:1;min-height:0;display:flex;flex-direction:column">
+        <h3>전체 순위 (피스)</h3>
+        <ol class="rank" id="rankWait"></ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+// 문제·정답은 봄바나나 Supabase의 잠긴 sc_ 표에 있어요. 채점도 서버(sc_submit)에서 해요.
+const SUPABASE_URL = 'https://bmfihlddiyfeejrdrigm.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJtZmlobGRkaXlmZWVqcmRyaWdtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTEyNTUwNzIsImV4cCI6MjEwNjgzMTA3Mn0.8EHC-CI5fz0yg9hF2Cp0uSfI1dZuUz5yS-MUaAdcCbc';
+const POLL_MS = 2000;
+const COLOR_NAME = {R:'빨강', B:'파랑', Y:'노랑', G:'초록'};
+const SHAPE_NAME = {O:'원', T:'세모', S:'네모'};
+const NUM_WORD = {3:'세', 4:'네', 5:'다섯'};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  del(k){ try { localStorage.removeItem(k); } catch {} },
+};
+
+async function rpc(name, body = {}) {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${name}`, {
+    method: 'POST',
+    headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (!r.ok) throw new Error('서버 오류 ' + r.status);
+  return r.json();
+}
+
+// ---- 카드 그리기 (도형은 글자 대신 SVG라 어느 컴퓨터에서도 똑같이 보여요) ----
+function shapeSvg(shape, ink) {
+  const body = shape === 'O' ? `<circle cx="50" cy="50" r="44" fill="${ink}"/>`
+    : shape === 'T' ? `<polygon points="50,6 96,92 4,92" fill="${ink}"/>`
+    : `<rect x="8" y="8" width="84" height="84" fill="${ink}"/>`;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">${body}</svg>`;
+}
+function parseCards(str) {
+  return str.split(' ').map((t, i) => ({ L: String.fromCharCode(65 + i), num: i + 1, color: t[0], shape: t[1] }));
+}
+function cardHtml(c, cls = '') {
+  const ink = c.color === 'Y' ? '#141414' : '#ffffff';
+  return `<div class="c ${c.color} ${cls}" data-l="${c.L}" role="button" aria-label="${c.L} ${c.num} ${COLOR_NAME[c.color]} ${SHAPE_NAME[c.shape]}">
+    <span class="L">${c.L}</span><span class="cn">${COLOR_NAME[c.color]}</span>
+    <span class="num">${c.num}</span>${shapeSvg(c.shape, ink)}</div>`;
+}
+
+// ---- 상태 ----
+const S = { mode: null, code: null, token: null, key: null, state: null, sel: new Set(), offset: 0, lastKey: '', msg: null, busy: false, failCount: 0 };
+
+function show(id) { $('home').classList.toggle('hide', id !== 'home'); $('game').classList.toggle('hide', id !== 'game'); }
+
+// ---- 첫 화면 ----
+const params = new URLSearchParams(location.search);
+if (params.get('room')) $('inRoom').value = params.get('room').replace(/\D/g, '').slice(0, 4);
+const host = store.get('sc_host');
+if (host && host.code) { $('btnResume').textContent = `이전 방 ${host.code} 이어서 하기`; $('btnResume').classList.remove('hide'); }
+
+$('inRoom').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); });
+$('inName').addEventListener('keydown', e => { if (e.key === 'Enter') $('btnJoin').click(); });
+
+$('btnJoin').onclick = async () => {
+  const code = $('inRoom').value.trim(), name = $('inName').value.trim();
+  $('joinErr').textContent = '';
+  if (!/^\d{4}$/.test(code)) { $('joinErr').textContent = '방 번호 4자리를 써 주세요.'; return; }
+  const saved = store.get('sc_team_' + code);
+  if (!name && !saved) { $('joinErr').textContent = '모둠 이름을 써 주세요.'; return; }
+  $('btnJoin').disabled = true;
+  try {
+    const r = await rpc('sc_join', { p_code: code, p_name: name, p_token: saved && (!name || saved.name === name) ? saved.token : null });
+    if (r.error) { $('joinErr').textContent = r.error; return; }
+    store.set('sc_team_' + code, { token: r.token, name: r.name });
+    startGame('team', code, r.token, null, r.name);
+  } catch { $('joinErr').textContent = '인터넷 연결을 확인해 주세요.'; }
+  finally { $('btnJoin').disabled = false; }
+};
+
+$('btnCreate').onclick = async () => {
+  $('btnCreate').disabled = true; $('hostErr').textContent = '';
+  try {
+    const r = await rpc('sc_create_room');
+    store.set('sc_host', { code: r.code, key: r.host_key });
+    startGame('host', r.code, null, r.host_key);
+  } catch { $('hostErr').textContent = '방을 만들지 못했어요. 인터넷 연결을 확인해 주세요.'; }
+  finally { $('btnCreate').disabled = false; }
+};
+$('btnResume').onclick = () => { const h = store.get('sc_host'); if (h) startGame('host', h.code, null, h.key); };
+
+// 같은 기기에서 새로고침하면 모둠으로 자동 재입장
+(function autoRejoin() {
+  const code = $('inRoom').value;
+  const saved = code && store.get('sc_team_' + code);
+  if (saved) { $('inName').value = saved.name; $('btnJoin').click(); }
+})();
+
+// ---- 게임 ----
+function startGame(mode, code, token, key, name) {
+  Object.assign(S, { mode, code, token, key, state: null, sel: new Set(), lastKey: '', msg: null });
+  show('game');
+  const isHost = mode === 'host';
+  $('hostBar').classList.toggle('hide', !isHost);
+  $('answerPanel').classList.toggle('hide', isHost);
+  $('myScore').classList.toggle('hide', isHost);
+  $('joinInfo').classList.toggle('hide', !isHost);
+  $('who').innerHTML = isHost ? '선생님 화면' : `모둠 <b>${esc(name)}</b>`;
+  if (isHost) {
+    $('joinInfo').innerHTML = `${esc(location.host + location.pathname.replace(/index\.html$/, ''))} &nbsp;방 번호 <b>${code}</b>`;
+    $('qBtns').innerHTML = Array.from({ length: 9 }, (_, i) => `<button data-q="${i + 1}">${i + 1}</button>`).join('');
+  }
+  history.replaceState(null, '', '?room=' + code + (isHost ? '&host=1' : ''));
+  poll();
+}
+
+async function poll() {
+  clearTimeout(S.timerId);
+  try {
+    const s = await rpc('sc_state', { p_code: S.code, p_token: S.token });
+    if (s.error) { alertHome(s.error); return; }
+    S.offset = Date.now() - Date.parse(s.now);
+    S.failCount = 0; $('net').classList.add('hide');
+    if (S.mode === 'team' && !s.me) { store.del('sc_team_' + S.code); alertHome('선생님이 모둠을 내보냈어요. 다시 들어와 주세요.'); return; }
+    render(s);
+  } catch {
+    if (++S.failCount >= 2) $('net').classList.remove('hide');
+  }
+  S.timerId = setTimeout(poll, POLL_MS);
+}
+function alertHome(text) {
+  clearTimeout(S.timerId); show('home');
+  history.replaceState(null, '', '?room=' + S.code);
+  $(S.mode === 'host' ? 'hostErr' : 'joinErr').textContent = text;
+  if (S.mode === 'host') { store.del('sc_host'); $('btnResume').classList.add('hide'); }
+}
+
+function render(s) {
+  const prev = S.state; S.state = s;
+  const isHost = S.mode === 'host';
+  const key = `${s.q}|${s.phase}`;
+  if (key !== S.lastKey) { // 문제나 단계가 바뀌면 고른 카드·메시지 초기화
+    if (!prev || prev.q !== s.q) S.sel.clear();
+    S.msg = null; S.lastKey = key;
+  }
+  $('qLabel').textContent = `문제 ${s.q} / ${s.total}`;
+  if (!isHost && s.me) $('myScore').innerHTML = `피스 <b>${s.me.score}</b>`;
+
+  if (isHost) {
+    $('qBtns').querySelectorAll('button').forEach(b => b.classList.toggle('cur', +b.dataset.q === s.q));
+    $('cStart').disabled = s.phase === 'play';
+    $('cStart').classList.toggle('on', s.phase === 'ready');
+    $('cReveal').disabled = s.phase !== 'play';
+    $('cReveal').classList.toggle('on', s.phase === 'play');
+    $('cNext').disabled = s.q >= s.total;
+    $('cNext').classList.toggle('on', s.phase === 'reveal' && s.q < s.total);
+    $('cEnd').disabled = s.phase === 'end';
+  }
+
+  const waiting = s.phase === 'ready' || s.phase === 'end';
+  $('mainPlay').classList.toggle('hide', waiting);
+  $('mainWait').classList.toggle('hide', !waiting);
+  if (waiting) { renderWait(s); return; }
+
+  renderBoard(s);
+  $('ask').innerHTML = `다음 조건을 만족하는 <b>${NUM_WORD[s.n]} 자리 코드</b>를 알파벳 순서대로 쓰시오.`;
+  const cluesHtml = (s.clues || []).map(c => `<li>${esc(c)}</li>`).join('');
+  if ($('clues').dataset.k !== key) { $('clues').innerHTML = cluesHtml; $('clues').dataset.k = key; }
+
+  if (!isHost) renderAnswer(s);
+  const reveal = s.phase === 'reveal';
+  $('explainPanel').classList.toggle('hide', !reveal);
+  if (reveal) renderExplain(s);
+
+  $('solvedTitle').textContent = isHost ? `맞힌 모둠 (${s.solves.length} / ${s.teams.length})` : '맞힌 모둠';
+  $('solved').innerHTML = s.solves.length
+    ? s.solves.map(x => `<li><span class="no">${x.rank}</span><span class="nm">${esc(x.name)}</span><span class="pt">+${x.points}</span></li>`).join('')
+    : `<li><span class="nm" style="color:var(--muted);font-weight:400">아직 없어요</span></li>`;
+}
+
+function renderBoard(s) {
+  const cards = parseCards(s.cards);
+  const reveal = s.phase === 'reveal';
+  const ans = new Set((s.answer || '').split(''));
+  const canPick = S.mode === 'team' && s.phase === 'play' && !(s.me && s.me.solved);
+  const html = cards.map(c => {
+    let cls = '';
+    if (reveal) cls = ans.has(c.L) ? 'ans' : 'dim';
+    else if (canPick) cls = 'pick' + (S.sel.has(c.L) ? ' sel' : '');
+    return cardHtml(c, cls);
+  }).join('');
+  const b = $('board');
+  b.style.setProperty('--cols', cards.length > 16 ? 5 : 4);
+  if (b.dataset.html !== html) { b.innerHTML = html; b.dataset.html = html; }
+}
+
+$('board').addEventListener('click', e => {
+  const el = e.target.closest('.c.pick'); if (!el) return;
+  const s = S.state, L = el.dataset.l;
+  if (S.sel.has(L)) S.sel.delete(L);
+  else if (S.sel.size < s.n) S.sel.add(L);
+  else { S.msg = { cls: 'info', text: `카드는 ${s.n}장만 고를 수 있어요. 고른 카드를 다시 누르면 빠져요.` }; }
+  render(s);
+});
+
+function renderAnswer(s) {
+  const letters = [...S.sel].sort();
+  const solved = s.me && s.me.solved;
+  const shown = solved && s.phase !== 'reveal' ? [] : letters;
+  $('slots').innerHTML = Array.from({ length: s.n }, (_, i) =>
+    shown[i] ? `<div class="slot">${shown[i]}</div>` : `<div class="slot empty"></div>`).join('');
+  const lockLeft = s.me && s.me.locked_until ? Math.ceil((Date.parse(s.me.locked_until) - (Date.now() - S.offset)) / 1000) : 0;
+  const open = s.phase === 'play' && !solved;
+  $('btnSubmit').disabled = !open || letters.length !== s.n || lockLeft > 0 || S.busy;
+  $('btnClear').disabled = !open || letters.length === 0;
+  $('slots').parentElement.querySelector('.btns').classList.toggle('hide', !open);
+  $('slots').classList.toggle('hide', solved && s.phase !== 'reveal');
+
+  let m = S.msg;
+  if (solved) m = { cls: 'ok', text: `정답! ${s.me.rank}등 · 피스 +${s.me.points}` };
+  else if (s.phase === 'reveal') m = { cls: 'info', text: '정답이 공개됐어요.' };
+  else if (lockLeft > 0) m = { cls: 'bad', text: `틀렸어요! 피스 -1 · ${lockLeft}초 뒤에 다시 낼 수 있어요.` };
+  const el = $('msg');
+  el.classList.toggle('hide', !m);
+  if (m) { el.className = 'msg ' + m.cls; el.textContent = m.text; }
+}
+
+$('btnClear').onclick = () => { S.sel.clear(); S.msg = null; render(S.state); };
+$('btnSubmit').onclick = async () => {
+  const letters = [...S.sel].sort().join('');
+  S.busy = true; render(S.state);
+  try {
+    const r = await rpc('sc_submit', { p_token: S.token, p_letters: letters });
+    if (r.error) S.msg = { cls: 'info', text: r.error };
+    else if (!r.ok) S.msg = null; // 틀려도 고른 카드는 그대로 둬서 고쳐 낼 수 있게
+  } catch { S.msg = { cls: 'info', text: '보내지 못했어요. 다시 눌러 주세요.' }; }
+  S.busy = false;
+  poll();
+};
+
+function renderExplain(s) {
+  const cards = parseCards(s.cards);
+  const picked = cards.filter(c => s.answer.includes(c.L));
+  const count = {}; cards.forEach(c => count[c.shape] = (count[c.shape] || 0) + 1);
+  const order = Object.keys(count).sort((a, b) => count[b] - count[a]);
+  const nums = picked.map(c => c.num);
+  const colors = new Set(picked.map(c => c.color)), shapes = new Set(picked.map(c => c.shape));
+  const evens = nums.filter(n => n % 2 === 0).length;
+  const second = picked.slice().sort((a, b) => a.num - b.num)[1];
+  $('explain').innerHTML = [
+    `정답: <b style="color:var(--gold2);font-size:22px;letter-spacing:.1em">${s.answer}</b>`,
+    picked.map(c => `${c.L}(${c.num}, ${COLOR_NAME[c.color]} ${SHAPE_NAME[c.shape]})`).join(' · '),
+    `숫자의 합 ${nums.join(' + ')} = ${nums.reduce((a, b) => a + b, 0)}`,
+    `색 ${colors.size}종류 · 도형 ${shapes.size}종류 · 짝수 ${evens}장 · 가장 큰 수 - 가장 작은 수 = ${Math.max(...nums) - Math.min(...nums)}`,
+    `카드판 도형 수: ${order.map(k => `${SHAPE_NAME[k]} ${count[k]}장`).join(', ')}`,
+    `둘째로 작은 수 카드 ${second.L}(${second.num})의 도형은 ${SHAPE_NAME[second.shape]}`,
+  ].map(t => `<li>${t}</li>`).join('');
+}
+
+function renderWait(s) {
+  const isHost = S.mode === 'host';
+  let html;
+  if (s.phase === 'end') {
+    const top = s.teams[0];
+    html = `<div class="huge">게임 끝!</div><p>${top ? `1등은 <b style="color:var(--gold2)">${esc(top.name)}</b> 모둠 (${top.score}피스)` : ''}</p>
+            <p>코드를 푼 여러분은 비밀코드 해독가!</p>`;
+  } else if (isHost) {
+    html = `<div class="huge">문제 ${s.q} 준비</div>
+            <p class="join">크롬북에서 <b style="font-size:22px">${esc(location.host + location.pathname.replace(/index\.html$/, ''))}</b></p>
+            <p class="join">방 번호 <b style="font-size:72px">${S.code}</b></p>
+            <p>모둠이 다 들어오면 <b style="color:var(--gold2)">문제 시작</b>을 누르세요.</p>`;
+  } else {
+    html = `<div class="huge">문제 ${s.q} 준비 중</div><p>선생님이 문제를 시작하면 카드판이 나타나요.</p>`;
+  }
+  $('waitBox').innerHTML = html;
+  $('rankWait').innerHTML = s.teams.length ? s.teams.map((t, i) => `<li class="${s.me && s.me.name === t.name ? 'me' : ''}">
+      <span class="no">${i + 1}</span><span class="nm">${esc(t.name)}</span><span class="sc">${t.score}</span>
+      ${isHost ? `<button class="kick" data-id="${t.id}" data-name="${esc(t.name)}">내보내기</button>` : ''}</li>`).join('')
+    : `<li><span class="nm" style="color:var(--muted);font-weight:400">아직 들어온 모둠이 없어요</span></li>`;
+}
+
+// ---- 선생님 버튼 ----
+async function control(action, arg) {
+  try {
+    const r = await rpc('sc_control', { p_code: S.code, p_key: S.key, p_action: action, p_arg: arg == null ? null : String(arg) });
+    if (r.error) alertHome(r.error); else poll();
+  } catch { $('net').classList.remove('hide'); }
+}
+$('cStart').onclick = () => control('start');
+$('cReveal').onclick = () => control('reveal');
+$('cNext').onclick = () => control('goto', S.state.q + 1);
+$('cEnd').onclick = () => control('end');
+$('qBtns').addEventListener('click', e => { const b = e.target.closest('button'); if (b) control('goto', b.dataset.q); });
+$('rankWait').addEventListener('click', e => {
+  const b = e.target.closest('.kick'); if (!b) return;
+  if (b.dataset.confirm) control('kick', b.dataset.id);
+  else { b.dataset.confirm = '1'; b.textContent = '정말 내보내기'; b.style.color = 'var(--bad)'; }
+});
+
+// ---- 타이머 (서버 시각 기준) ----
+setInterval(() => {
+  const s = S.state;
+  if (!s || s.phase !== 'play' || !s.started_at) { $('timer').textContent = ''; return; }
+  const sec = Math.max(0, Math.floor((Date.now() - S.offset - Date.parse(s.started_at)) / 1000));
+  $('timer').textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+  if (S.mode === 'team' && s.me && s.me.locked_until) renderAnswer(s);
+}, 500);
+
+window.__sc = S; // 시험용
+</script>
+</body>
+</html>
