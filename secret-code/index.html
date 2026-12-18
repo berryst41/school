@@ -21,7 +21,37 @@ input{font-family:inherit}
 
 /* 첫 화면 */
 #home{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px 16px}
-.homebox{width:min(460px,100%);text-align:center}
+.homebox{width:min(1080px,100%);text-align:center}
+.home-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;text-align:left}
+.home-col{display:flex;flex-direction:column;min-width:0}
+.role{font-weight:900;font-size:18px;padding:8px 14px;border-radius:12px 12px 0 0;display:inline-block;align-self:flex-start}
+.role-s{background:var(--gold);color:#1a1405}
+.role-t{background:#3a4a6b;color:#fff}
+.home-col .card-in:first-of-type{border-top-left-radius:0}
+.todo h2{color:var(--gold2)}
+ol.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+ol.steps li{counter-increment:s;position:relative;padding:6px 0 6px 36px;font-size:16px;line-height:1.5}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:7px;width:25px;height:25px;border-radius:50%;background:var(--gold);color:#1a1405;font-weight:900;font-size:14px;display:flex;align-items:center;justify-content:center}
+ol.steps b,.tip b,.score b{color:var(--gold2)}
+.tip{margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line);color:var(--muted);font-size:15px;line-height:1.5}
+.addr{display:inline-block;margin-top:4px;padding:2px 10px;border-radius:8px;background:#0b0e14;border:1px solid var(--line);font-weight:700;color:var(--text);word-break:break-all}
+.score{text-align:left}
+.rejoin-wait{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--panel2);border:2px solid var(--gold)}
+.rejoin-wait p{margin:0 0 10px;font-size:16px;line-height:1.5}
+.rejoin-wait b{color:var(--gold2)}
+.rejoin-wait button{width:100%;padding:10px;font-size:16px;border:1px solid var(--line)}
+#reqBox{position:fixed;bottom:16px;right:16px;z-index:40;width:min(380px,calc(100% - 32px));display:flex;flex-direction:column;gap:10px}
+.req{background:var(--panel);border:3px solid var(--gold);border-radius:14px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.req p{margin:0 0 4px;font-size:clamp(17px,2.2vh,22px);font-weight:800}
+.req p b{color:var(--gold2)}
+.req small{display:block;color:var(--muted);font-size:14px;margin-bottom:10px}
+.req .rb{display:flex;gap:8px}
+.req .rb button{flex:1;padding:10px;font-size:17px}
+.req .ok{background:var(--gold);color:#1a1405}
+.req .no{background:var(--panel2);color:var(--text)}
+.score p{margin:0;font-size:17px;line-height:1.6}
+.score b.minus{color:#ff9b9b}
+@media (max-width:760px){ .home-cols{grid-template-columns:1fr} }
 .eyebrow{color:var(--gold);letter-spacing:.2em;font-weight:700;font-size:14px}
 .title{font-size:clamp(48px,9vw,76px);font-weight:900;color:var(--gold);margin:6px 0 4px;line-height:1.1}
 .sub{color:var(--muted);margin:0 0 28px}
@@ -176,23 +206,64 @@ body.host .explain{font-size:clamp(16px,2.1vh,24px)}
   <div class="homebox">
     <div class="eyebrow">SECRET CODE</div>
     <div class="title">비밀코드</div>
-    <p class="sub">카드 속 단서로 알파벳 코드를 추리하라</p>
+    <p class="sub">카드 속 단서로 알파벳 코드를 추리하는 모둠 대결 · 크롬북만 있으면 돼요(활동지 없음)</p>
 
-    <div class="card-in" id="joinBox">
-      <h2>모둠으로 참여하기</h2>
-      <label for="inRoom">방 번호 (선생님 화면에 있어요)</label>
-      <input id="inRoom" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000">
-      <label for="inName">모둠 이름</label>
-      <input id="inName" maxlength="12" autocomplete="off" placeholder="예: 1모둠">
-      <button class="big" id="btnJoin">들어가기</button>
-      <div class="err" id="joinErr"></div>
+    <div class="home-cols">
+      <div class="home-col">
+        <div class="role role-s">학생 (모둠마다 크롬북 1대)</div>
+        <div class="card-in" id="joinBox">
+          <h2>모둠으로 참여하기</h2>
+          <label for="inRoom">방 번호 (선생님 화면에 있어요)</label>
+          <input id="inRoom" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000">
+          <label for="inName">모둠 이름</label>
+          <input id="inName" maxlength="12" autocomplete="off" placeholder="예: 1모둠">
+          <button class="big" id="btnJoin">들어가기</button>
+          <div class="err" id="joinErr"></div>
+          <div class="rejoin-wait hide" id="rejoinWait">
+            <p><b id="rejoinName"></b> 모둠은 이미 들어와 있어요.<br>선생님 화면에서 <b>허락</b>을 누르면 같은 모둠으로 이어져요. 잠시 기다려 주세요…</p>
+            <button class="ghost" id="btnRejoinCancel">취소하고 다른 이름 쓰기</button>
+          </div>
+        </div>
+        <div class="card-in todo">
+          <h2>학생이 할 일</h2>
+          <ol class="steps">
+            <li>모둠마다 크롬북 1대로 이 화면을 열어요.<br><span class="addr">berryst41.github.io/school/secret-code</span></li>
+            <li>선생님 TV에 나온 <b>방 번호 4자리</b>와 <b>모둠 이름</b>을 쓰고 <b>들어가기</b>.</li>
+            <li>문제가 시작되면 단서를 읽고, 맞는 <b>카드를 눌러</b> 골라요. 다시 누르면 취소돼요.</li>
+            <li>다 골랐으면 <b>제출</b>. 맞았는지 바로 나와요.</li>
+            <li>창이 꺼졌으면 다시 열고 방 번호만 쓰면 그대로 이어져요. <b>다른 크롬북</b>이면 같은 모둠 이름을 쓰고 선생님 허락을 기다려요.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="home-col">
+        <div class="role role-t">선생님 (TV·전자칠판)</div>
+        <div class="card-in">
+          <h2>방 만들기</h2>
+          <button class="big ghost" id="btnCreate">새 방 만들기</button>
+          <button class="big ghost hide" id="btnResume"></button>
+          <div class="err" id="hostErr"></div>
+        </div>
+        <div class="card-in todo">
+          <h2>선생님이 할 일</h2>
+          <ol class="steps">
+            <li>TV에서 이 화면을 열고 <b>새 방 만들기</b>를 눌러요.</li>
+            <li>화면 위에 크게 나온 <b>방 번호</b>를 아이들에게 알려 줘요.</li>
+            <li><b>게임 설명</b>을 눌러 규칙을 설명해요. 화면을 누르면 다음 장(10장, 연습 문제 포함).</li>
+            <li>모둠이 다 들어오면 <b>문제 시작</b>. 맞힌 모둠이 순서대로 떠요.</li>
+            <li>충분히 풀었으면 <b>정답 공개</b>로 풀이를 보여 주고 <b>다음 문제</b>. 모두 9문제예요.</li>
+            <li>마치려면 <b>끝내기</b>. 최종 순위가 나와요.</li>
+          </ol>
+          <p class="tip">모둠이 다른 크롬북으로 옮겨 같은 이름으로 들어오면 TV 오른쪽 아래에 <b>다시 들어오기 요청</b>이 떠요. 그 모둠이 맞는지 확인하고 <b>허락</b>하면 점수 그대로 이어져요.<br>
+          TV 창을 닫아도 이 화면의 <b>이전 방 이어서 하기</b>로 돌아갈 수 있어요. 이름을 장난으로 지은 모둠은 순위 옆 <b>내보내기</b>로 뺄 수 있어요.</p>
+        </div>
+      </div>
     </div>
 
-    <div class="card-in">
-      <h2>선생님</h2>
-      <button class="big ghost" id="btnCreate">새 방 만들기</button>
-      <button class="big ghost hide" id="btnResume"></button>
-      <div class="err" id="hostErr"></div>
+    <div class="card-in score">
+      <h2>점수 (피스)</h2>
+      <p>먼저 맞힐수록 많이 받아요: <b>1등 5</b> · <b>2등 4</b> · <b>3등 3</b> · 그다음 모두 <b>2</b>피스.
+      틀리면 <b class="minus">-1피스</b>(0 아래로는 안 내려가요)이고 <b>10초 동안</b> 제출할 수 없어요. 피스를 가장 많이 모은 모둠이 우승!</p>
     </div>
   </div>
 </section>
@@ -216,6 +287,7 @@ body.host .explain{font-size:clamp(16px,2.1vh,24px)}
     <button id="cNext">다음 문제</button>
     <button id="cEnd">끝내기</button>
   </div>
+  <div id="reqBox" class="hide"></div>
   <div class="main" id="mainPlay">
     <div class="left">
       <div class="board" id="board"></div>
@@ -328,13 +400,43 @@ $('btnJoin').onclick = async () => {
   if (!name && !saved) { $('joinErr').textContent = '모둠 이름을 써 주세요.'; return; }
   $('btnJoin').disabled = true;
   try {
-    const r = await rpc('sc_join', { p_code: code, p_name: name, p_token: saved && (!name || saved.name === name) ? saved.token : null });
+    const r = await rpc('sc_join', { p_code: code, p_name: name, p_token: saved && (!name || saved.name === name) ? saved.token : null, p_ask: true });
     if (r.error) { $('joinErr').textContent = r.error; return; }
-    store.set('sc_team_' + code, { token: r.token, name: r.name });
-    startGame('team', code, r.token, null, r.name);
+    if (r.wait) { waitRejoin(code, r.wait, r.name); return; }
+    joined(code, r);
   } catch { $('joinErr').textContent = '인터넷 연결을 확인해 주세요.'; }
-  finally { $('btnJoin').disabled = false; }
+  finally { if (!RJ.req) $('btnJoin').disabled = false; }
 };
+function joined(code, r) {
+  store.set('sc_team_' + code, { token: r.token, name: r.name });
+  startGame('team', code, r.token, null, r.name);
+}
+
+// 다른 크롬북에서 이미 있는 모둠 이름으로 들어오면 선생님 화면에 허락 요청이 떠요
+const RJ = { req: null, timer: null };
+function waitRejoin(code, req, name) {
+  RJ.req = req;
+  $('btnJoin').disabled = true; $('inRoom').disabled = true; $('inName').disabled = true;
+  $('rejoinName').textContent = name;
+  $('rejoinWait').classList.remove('hide');
+  const tick = async () => {
+    if (RJ.req !== req) return;
+    try {
+      const r = await rpc('sc_rejoin_check', { p_req: req });
+      if (RJ.req !== req) return;
+      if (r.error) { stopRejoin(); $('joinErr').textContent = r.error; return; }
+      if (r.token) { stopRejoin(); joined(code, r); return; }
+    } catch {}
+    RJ.timer = setTimeout(tick, POLL_MS);
+  };
+  RJ.timer = setTimeout(tick, POLL_MS);
+}
+function stopRejoin() {
+  RJ.req = null; clearTimeout(RJ.timer);
+  $('rejoinWait').classList.add('hide');
+  $('btnJoin').disabled = false; $('inRoom').disabled = false; $('inName').disabled = false;
+}
+$('btnRejoinCancel').onclick = stopRejoin;
 
 $('btnCreate').onclick = async () => {
   $('btnCreate').disabled = true; $('hostErr').textContent = '';
@@ -418,6 +520,7 @@ function render(s) {
     $('cNext').disabled = s.q >= s.total;
     $('cNext').classList.toggle('on', s.phase === 'reveal' && s.q < s.total);
     $('cEnd').disabled = s.phase === 'end';
+    renderRequests(s.requests || []);
   }
 
   const waiting = s.phase === 'ready' || s.phase === 'end';
@@ -563,6 +666,20 @@ $('cReveal').onclick = () => control('reveal');
 $('cNext').onclick = () => control('goto', S.state.q + 1);
 $('cEnd').onclick = () => control('end');
 $('qBtns').addEventListener('click', e => { const b = e.target.closest('button'); if (b) control('goto', b.dataset.q); });
+// 다시 들어오기 요청 (다른 크롬북에서 같은 모둠 이름)
+function renderRequests(list) {
+  const box = $('reqBox');
+  box.classList.toggle('hide', !list.length);
+  const html = list.map(q => `<div class="req"><p><b>${esc(q.name)}</b> 모둠이 다른 크롬북으로 다시 들어오려고 해요</p>
+    <small>그 모둠이 맞는지 확인하고 눌러 주세요. 허락하면 점수 그대로 이어져요.</small>
+    <div class="rb"><button class="ok" data-allow="${q.id}">허락</button><button class="no" data-deny="${q.id}">거절</button></div></div>`).join('');
+  if (box.dataset.html !== html) { box.innerHTML = html; box.dataset.html = html; }
+}
+$('reqBox').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  b.closest('.req').querySelectorAll('button').forEach(x => x.disabled = true);
+  if (b.dataset.allow) control('allow', b.dataset.allow); else control('deny', b.dataset.deny);
+});
 $('rankWait').addEventListener('click', e => {
   const b = e.target.closest('.kick'); if (!b) return;
   if (b.dataset.confirm) control('kick', b.dataset.id);

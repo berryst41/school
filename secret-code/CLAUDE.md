@@ -30,6 +30,9 @@
 - `index.html` 한 파일(빌드 없음): 첫 화면(모둠 참여/선생님 방 만들기) → 게임 화면(모둠·선생님 겸용, `body.host`면 선생님). 2초마다 `sc_state`.
 - Supabase 표: `sc_boards`, `sc_puzzles`, `sc_rooms`(phase: ready/play/reveal/end), `sc_teams`(token으로 재입장), `sc_solves`. 함수: `sc_create_room`, `sc_join`, `sc_state`, `sc_submit`(방 줄 잠금으로 등수 겹침 방지), `sc_control`(start/reveal/goto/end/kick). 마이그레이션 이름 `sc_secret_code_game`.
 - 선생님 명령은 `controlChain`으로 차례대로 보냄(빨리 눌러도 순서 안 바뀜). 선생님 열쇠는 localStorage `sc_host`, 모둠은 `sc_team_<방번호>`.
+- 첫 화면(사용자 요청 2026-12-18): 학생 칸(참여+학생이 할 일)·선생님 칸(방 만들기+선생님이 할 일)·점수 칸. "이 페이지만 뿌려도 선생님들이 이해하고 진행"이 목표라 안내 글을 고칠 땐 실제 버튼 이름과 맞출 것.
+- 다른 크롬북 재입장(사용자 요청 2026-12-18): 같은 이름 + 토큰 없음 → `sc_join(..., p_ask=true)`가 `sc_rejoin`에 대기 요청을 넣고 `{wait:req}` 반환 → 아이 화면이 `sc_rejoin_check(req)`를 2초마다 물어봄 → 선생님 TV 오른쪽 아래 `#reqBox`에서 `sc_control` allow/deny. 허락하면 같은 token을 줌(두 기기 모두 같은 모둠). `p_ask` 없이 부르는 옛 페이지는 예전처럼 "이미 있는 이름" 오류. 마이그레이션 `sc_rejoin_request`.
+- **수업 중엔 고치지 않기**(사용자 요청): 고치기 전에 `sc_rooms`에서 phase가 play/reveal이고 시험용이 아닌 방(모둠 이름이 q1… 나 1~3모둠 3개뿐인 건 시험)이 있으면 끝날 때까지 기다림.
 - 문제 1의 "첫 번째 카드"는 원본에 기준이 없어 "알파벳 순서로"를 덧붙임(전수 검사로 답 CEI 하나뿐 확인).
 
 - 게임 설명: 선생님용 슬라이드 `GUIDE` 배열(10장, `#guide` 전체 화면). 사용자 요청(2026-12-18) "맨 처음 규칙·진행 방식·점수 설명". 연습 카드판 `DEMO`는 실제 9문제와 다른 새 카드(답 DE) — 실제 문제를 미리 보여 주지 않으려고.
@@ -37,5 +40,7 @@
 ## 시험 방법
 - `claude-work/sc-test/db.test.mjs`: 서버 함수 28가지(잠긴 표, 중복 이름, 재입장, 잠금 10초, 동시 제출, 9문제 정답, 내보내기).
 - `claude-work/sc-test/e2e.test.mjs`: Playwright로 선생님(1920×1080)+모둠 3개(1366×768, 1280×800) 실제 대결, 스크롤 없음·오류 없음 확인, 화면 사진 저장.
+- `claude-work/sc-test/rejoin.test.mjs`: 다른 크롬북 재입장 허락·거절·취소, 옛 페이지 호환.
+- `claude-work/sc-test/home.mjs`: 첫 화면 1920/1366/1280/400 너비에서 가로 밀림·잘림 없음.
 - `claude-work/sc-test/guide.test.mjs`: 설명 슬라이드 10장 넘기기·화면 안에 들어가는지(1920×1080, 1366×768)·키보드.
 - 모두 `NODE_EXTRA_CA_CERTS=.certs/eprism-root.pem node sc-test/…` (claude-work 폴더에서).
