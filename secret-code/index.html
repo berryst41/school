@@ -477,7 +477,10 @@ function renderWait(s) {
 }
 
 // ---- 선생님 버튼 ----
-async function control(action, arg) {
+// 선생님 명령은 하나씩 차례로 보내요(빨리 연달아 눌러도 순서가 뒤바뀌지 않게)
+let controlChain = Promise.resolve();
+function control(action, arg) { controlChain = controlChain.then(() => sendControl(action, arg)); return controlChain; }
+async function sendControl(action, arg) {
   try {
     const r = await rpc('sc_control', { p_code: S.code, p_key: S.key, p_action: action, p_arg: arg == null ? null : String(arg) });
     if (r.error) alertHome(r.error); else poll();
